@@ -736,6 +736,7 @@ class EquidadReportesController extends ControllerBase {
           $item['numero_de_rifa_2'] ?? '',
           $item['email'],
           $item['telefono'],
+          $item['telefono_asegurado'] ?? '',
           $item['ciudad'],
           $item['ocupacion'],
           $item['cargo'],
@@ -926,6 +927,13 @@ class EquidadReportesController extends ControllerBase {
     // Contacto y Laborales:
     $email = $raw['email'] ?? $raw['correo_electronico'] ?? '';
     $telefono = $raw['telefono'] ?? $raw['celular'] ?? $raw['telefono_contacto'] ?? '';
+    $telefono_asegurado = '';
+    foreach (['telefono_asegurado', 'celular', 'telefono_contacto', 'numero_contacto'] as $tel_key) {
+      if (isset($raw[$tel_key]) && trim((string) $raw[$tel_key]) !== '') {
+        $telefono_asegurado = trim((string) $raw[$tel_key]);
+        break;
+      }
+    }
     $ciudad = $raw['ciudad'] ?? $raw['ciudad_residencia'] ?? '';
     if (is_numeric($ciudad)) {
       $t_ciudad = Term::load((int) $ciudad);
@@ -1622,6 +1630,7 @@ class EquidadReportesController extends ControllerBase {
       'c_c' => !empty($raw['c_c']) ? $raw['c_c'] : $num_doc,
       'email' => $email,
       'telefono' => $telefono,
+      'telefono_asegurado' => $telefono_asegurado,
       'ciudad' => $ciudad,
       'ocupacion' => $ocupacion,
       'cargo' => $cargo,
@@ -1952,7 +1961,7 @@ class EquidadReportesController extends ControllerBase {
         echo '  <td>' . htmlspecialchars((string) $it['nombre']) . '</td>' . "\n";
         echo '  <td class="text-center">' . htmlspecialchars((string) $it['tipo_documento']) . '</td>' . "\n";
         echo '  <td class="text-center">' . htmlspecialchars((string) $it['documento']) . '</td>' . "\n";
-        echo '  <td class="text-center">' . htmlspecialchars((string) $it['telefono']) . '</td>' . "\n";
+        echo '  <td class="text-center">' . htmlspecialchars((string) ($it['telefono_asegurado'] ?: '-')) . '</td>' . "\n";
         echo '  <td>' . htmlspecialchars((string) $ampliar_texto) . '</td>' . "\n";
         echo '  <td class="text-center">' . htmlspecialchars((string) ($it['interesado_soat'] ?: '-')) . '</td>' . "\n";
         echo '  <td class="text-center">' . htmlspecialchars((string) ($it['interesado_todo_riesgo'] ?: '-')) . '</td>' . "\n";
