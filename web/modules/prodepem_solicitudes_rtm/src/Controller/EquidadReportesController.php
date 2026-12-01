@@ -1836,7 +1836,7 @@ class EquidadReportesController extends ControllerBase {
     echo '</head>' . "\n";
     echo '<body>' . "\n";
 
-    $colspan_total = ($tipo === 'vida') ? '18' : ($tipo === 'rifas' ? '3' : '16');
+    $colspan_total = ($tipo === 'vida') ? '18' : ($tipo === 'rifas' ? '3' : '17');
 
     $meta_filtro = '';
     if (!empty($filtros_extra['tarifa'])) {
@@ -1938,13 +1938,14 @@ class EquidadReportesController extends ControllerBase {
       echo '  <th>N° DOCUMENTO</th>' . "\n";
       echo '  <th>TELÉFONO</th>' . "\n";
       echo '  <th>ESTÁ INTERESADO EN AMPLIAR EL AMPARO DE VIDA / POR QUÉ</th>' . "\n";
+      echo '  <th>MENSAJES VENCIMIENTO SOAT/RTM</th>' . "\n";
       echo '  <th>INTERESADO SOAT</th>' . "\n";
+      echo '  <th>INTERESADO TÉCNICO MECÁNICA</th>' . "\n";
+      echo '  <th>PLACA</th>' . "\n";
       echo '  <th>INTERESADO TODO RIESGO</th>' . "\n";
       echo '  <th>INTERESADO HOGAR</th>' . "\n";
-      echo '  <th>INTERESADO TÉCNICO MECÁNICA</th>' . "\n";
-      echo '  <th>MENSAJES VENCIMIENTO SOAT/RTM</th>' . "\n";
+      echo '  <th>INTERESADO SALUD</th>' . "\n";
       echo '  <th>SEGUROS ADICIONALES</th>' . "\n";
-      echo '  <th>PLACA</th>' . "\n";
       echo '  <th>NÚMERO DE RIFA 1</th>' . "\n";
       echo '  <th>NÚMERO DE RIFA 2</th>' . "\n";
       echo '</tr>' . "\n";
@@ -1963,13 +1964,14 @@ class EquidadReportesController extends ControllerBase {
         echo '  <td class="text-center">' . htmlspecialchars((string) $it['documento']) . '</td>' . "\n";
         echo '  <td class="text-center">' . htmlspecialchars((string) ($it['telefono_asegurado'] ?: '-')) . '</td>' . "\n";
         echo '  <td>' . htmlspecialchars((string) $ampliar_texto) . '</td>' . "\n";
+        echo '  <td class="text-center">' . htmlspecialchars((string) ($it['recibir_mensajes_vencimiento'] ?: '-')) . '</td>' . "\n";
         echo '  <td class="text-center">' . htmlspecialchars((string) ($it['interesado_soat'] ?: '-')) . '</td>' . "\n";
+        echo '  <td class="text-center">' . htmlspecialchars((string) ($it['interesado_tecnicomecanica'] ?: '-')) . '</td>' . "\n";
+        echo '  <td class="text-center">' . htmlspecialchars((string) ($it['placa'] ?: '-')) . '</td>' . "\n";
         echo '  <td class="text-center">' . htmlspecialchars((string) ($it['interesado_todo_riesgo'] ?: '-')) . '</td>' . "\n";
         echo '  <td class="text-center">' . htmlspecialchars((string) ($it['interesado_hogar'] ?: '-')) . '</td>' . "\n";
-        echo '  <td class="text-center">' . htmlspecialchars((string) ($it['interesado_tecnicomecanica'] ?: '-')) . '</td>' . "\n";
-        echo '  <td class="text-center">' . htmlspecialchars((string) ($it['recibir_mensajes_vencimiento'] ?: '-')) . '</td>' . "\n";
+        echo '  <td class="text-center">' . htmlspecialchars((string) ($it['interesado_salud'] ?: '-')) . '</td>' . "\n";
         echo '  <td>' . htmlspecialchars((string) ($it['seguros_adicionales'] ?: '-')) . '</td>' . "\n";
-        echo '  <td class="text-center">' . htmlspecialchars((string) ($it['placa'] ?: '-')) . '</td>' . "\n";
         echo '  <td class="text-center">' . htmlspecialchars((string) ($it['numero_de_rifa_1'] ?: '-')) . '</td>' . "\n";
         echo '  <td class="text-center">' . htmlspecialchars((string) ($it['numero_de_rifa_2'] ?: '-')) . '</td>' . "\n";
         echo '</tr>' . "\n";
