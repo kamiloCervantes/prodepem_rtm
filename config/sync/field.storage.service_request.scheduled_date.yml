@@ -1,0 +1,19 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - datetime
+    - rtm_core
+id: service_request.scheduled_date
+field_name: scheduled_date
+entity_type: service_request
+type: datetime
+settings:
+  datetime_type: date
+module: datetime
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

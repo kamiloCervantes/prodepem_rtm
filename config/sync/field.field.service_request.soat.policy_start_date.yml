@@ -1,0 +1,20 @@
+langcode: es
+status: true
+dependencies:
+  config:
+    - field.storage.service_request.policy_start_date
+    - rtm_core.service_request_type.soat
+  module:
+    - datetime
+id: service_request.soat.policy_start_date
+field_name: policy_start_date
+entity_type: service_request
+bundle: soat
+label: 'Inicio de vigencia de la póliza'
+description: 'Fecha de inicio deseada para la cobertura SOAT.'
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

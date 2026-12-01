@@ -1,0 +1,52 @@
+entity.rtm_cda.add_form:
+  route_name: entity.rtm_cda.add_form
+  title: 'Nueva organización CDA'
+  appears_on:
+    - entity.rtm_cda.collection
+
+entity.service_request_type.add_form:
+  route_name: entity.service_request_type.add_form
+  title: 'Nuevo tipo de solicitud'
+  appears_on:
+    - entity.service_request_type.collection
+
+entity.payment_mode.add_form:
+  route_name: entity.payment_mode.add_form
+  title: 'Nuevo modo de pago'
+  appears_on:
+    - entity.payment_mode.collection
+
+entity.service_rate.add_form:
+  route_name: entity.service_rate.add_form
+  title: 'Nueva tarifa'
+  appears_on:
+    - entity.service_rate.collection
+
+rtm_core.rate_import_vehicle:
+  route_name: rtm_core.rate_import
+  title: 'Importar desde Excel'
+  appears_on:
+    - entity.service_rate.collection
+    - entity.soat_rate.collection
+
+entity.soat_rate.add_form:
+  route_name: entity.soat_rate.add_form
+  title: 'Nueva tarifa SOAT'
+  appears_on:
+    - entity.soat_rate.collection
+
+rtm_core.service_request_create_rtm:
+  route_name: rtm_core.service_request_create
+  route_parameters:
+    tipo: rtm
+  title: 'Nueva solicitud RTM'
+  appears_on:
+    - entity.service_request.collection
+
+rtm_core.service_request_create_soat:
+  route_name: rtm_core.service_request_create
+  route_parameters:
+    tipo: soat
+  title: 'Nueva solicitud SOAT'
+  appears_on:
+    - entity.service_request.collection

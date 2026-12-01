@@ -1,0 +1,19 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - rtm_core
+id: service_request.tonnage
+field_name: tonnage
+entity_type: service_request
+type: decimal
+settings:
+  precision: 6
+  scale: 2
+module: core
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

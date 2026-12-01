@@ -1,0 +1,10 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - user
+id: user.org_register
+label: 'Registro de usuario de organización'
+description: 'Formulario restringido para que un administrador de CDA cree o edite usuarios de su organización.'
+targetEntityType: user
+cache: true

@@ -1,0 +1,63 @@
+administer rtm_cda:
+  title: 'Administrar organizaciones CDA'
+  description: 'Crear, editar y configurar organizaciones CDA y su límite de usuarios/cupo.'
+
+manage own organization users:
+  title: 'Gestionar usuarios de su organización CDA'
+  description: 'Crear, editar y bloquear usuarios dentro de su propia organización CDA.'
+
+view own service_request:
+  title: 'Ver solicitudes propias de su organización CDA'
+  description: 'Permite consultar solicitudes pertenecientes a la organización CDA del usuario.'
+
+view any service_request:
+  title: 'Ver todas las solicitudes de servicio'
+  description: 'Permite consultar solicitudes de servicio de todas las organizaciones.'
+
+view own payment:
+  title: 'Ver pagos propios de su organización CDA'
+  description: 'Permite consultar pagos pertenecientes a la organización CDA del usuario.'
+
+view any payment:
+  title: 'Ver todos los pagos'
+  description: 'Permite consultar pagos de todas las organizaciones.'
+
+pay service_request:
+  title: 'Pagar solicitudes de servicio'
+  description: 'Iniciar pagos en línea individuales o por bloque para solicitudes pendientes.'
+
+register manual payment:
+  title: 'Registrar pago manual'
+  description: 'Registrar recaudos manuales (consignación, efectivo) y conciliar órdenes de pago.'
+
+cancel service_request:
+  title: 'Anular solicitudes de servicio'
+  description: 'Anular solicitudes de servicio conforme a las reglas del flujo.'
+
+void payment:
+  title: 'Anular pagos'
+  description: 'Anular pagos registrados cuando corresponda.'
+
+update service_request progress:
+  title: 'Actualizar avance de solicitudes'
+  description: 'Avanzar solicitudes entre estados pagada, en proceso y finalizada.'
+
+access rtm dashboard:
+  title: 'Acceder al tablero RTM'
+  description: 'Ver el tablero operativo /panel.'
+
+access rtm reports:
+  title: 'Acceder a reportes RTM'
+  description: 'Consultar y exportar reportes RTM/SOAT según alcance del rol.'
+
+administer service rates:
+  title: 'Administrar tarifario RTM/SOAT'
+  description: 'Importar y gestionar tarifas de RTM y SOAT.'
+
+administer rtm settings:
+  title: 'Administrar configuración RTM'
+  description: 'Configurar tipos de solicitud, modos de pago, pasarela y parámetros globales.'
+  restrict access: true
+
+permission_callbacks:
+  - Drupal\rtm_core\RtmCorePermissions::permissions

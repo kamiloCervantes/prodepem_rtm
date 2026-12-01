@@ -17,17 +17,32 @@
     "require": {
         "composer/installers": "^2.3",
         "dompdf/dompdf": "^3.1",
+        "drupal/better_exposed_filters": "^7.2",
+        "drupal/betterlogin": "^2.0",
+        "drupal/charts": "^5.2",
+        "drupal/config_split": "^2.0",
         "drupal/core-composer-scaffold": "^11.2",
         "drupal/core-project-message": "^11.2",
         "drupal/core-recipe-unpack": "^11.2",
         "drupal/core-recommended": "^11.2",
+        "drupal/email_registration": "^2.0@rc",
+        "drupal/entity_print": "^2.20",
+        "drupal/flood_control": "^3.0",
+        "drupal/honeypot": "^2.2",
+        "drupal/key": "^1.23",
+        "drupal/login_redirect_per_role": "^1.12",
         "drupal/paragraphs": "^1.20",
+        "drupal/password_policy": "^4.0",
         "drupal/restui": "^1.22",
         "drupal/smtp": "^1.4",
+        "drupal/symfony_mailer": "^2.0",
+        "drupal/tfa": "^1.13",
+        "drupal/views_bulk_operations": "^4.4",
         "drupal/views_data_export": "^1.8",
         "drupal/webform": "^6.3@beta",
         "drupal/webform_views": "^5.5",
         "drush/drush": "^13.6",
+        "phpoffice/phpspreadsheet": "^5.12",
         "phpoffice/phpword": "^1.4"
     },
     "conflict": {
@@ -107,5 +122,22 @@
                 "      composer remove drupal/core-project-message"
             ]
         }
+    },
+    "require-dev": {
+        "drupal/coder": "^8.3",
+        "drupal/core-dev": "11.2.*",
+        "mglaman/phpstan-drupal": "^2.5"
+    },
+    "scripts": {
+        "lint": [
+            "vendor/bin/phpcs",
+            "vendor/bin/phpstan analyse --no-progress"
+        ],
+        "test": [
+            "vendor/bin/phpunit --testsuite unit"
+        ],
+        "test:all": [
+            "vendor/bin/phpunit"
+        ]
     }
 }

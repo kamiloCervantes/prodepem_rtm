@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="prodepem-rtm">
+  <description>PHPCS configuration for RTM Core, RTM Refacil and RTM Theme.</description>
+  <arg name="extensions" value="php,module,inc,install,test,profile,theme"/>
+  <arg name="colors"/>
+  <arg value="sp"/>
+
+  <config name="drupal_core_version" value="11"/>
+
+  <rule ref="Drupal"/>
+  <rule ref="DrupalPractice"/>
+
+  <file>web/modules/custom/rtm_core</file>
+  <file>web/modules/custom/rtm_refacil</file>
+  <file>web/themes/custom/rtm_theme</file>
+
+  <exclude-pattern>*/node_modules/*</exclude-pattern>
+  <exclude-pattern>*/vendor/*</exclude-pattern>
+</ruleset>

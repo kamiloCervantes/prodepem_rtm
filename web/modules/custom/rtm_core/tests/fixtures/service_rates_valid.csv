@@ -1,0 +1,4 @@
+request_type,vehicle_code,vehicle_name,amount,valid_from,valid_to,applies_to
+rtm,MOTO,Motocicleta,215000.00,2026-01-01,2026-12-31,rtm
+rtm,LIVIANO,Automovil / Camioneta Liviana,310000.00,2026-01-01,2026-12-31,rtm
+rtm,PESADO,Vehiculo Pesado,475000.00,2026-01-01,,rtm

@@ -1,0 +1,55 @@
+rtm_core.admin_config_rtm:
+  title: 'Prodepem RTM'
+  description: 'Configuración de tipos de solicitud, modos de pago y parámetros globales RTM/SOAT.'
+  parent: system.admin_config
+  route_name: rtm_core.settings
+  weight: 20
+
+rtm_core.settings:
+  title: 'Ajustes generales RTM'
+  description: 'Plazo de crédito a 7 días, bloqueo por mora y expiración de enlaces de pago.'
+  parent: rtm_core.admin_config_rtm
+  route_name: rtm_core.settings
+  weight: 0
+
+entity.service_request_type.collection:
+  title: 'Tipos de solicitud RTM'
+  description: 'Gestionar tipos de solicitud (RTM, SOAT) y sus modos de pago permitidos.'
+  parent: rtm_core.admin_config_rtm
+  route_name: entity.service_request_type.collection
+  weight: 10
+
+entity.payment_mode.collection:
+  title: 'Modos de pago RTM'
+  description: 'Gestionar modos de pago (Prepago, Pago 7 días, Sin método).'
+  parent: rtm_core.admin_config_rtm
+  route_name: entity.payment_mode.collection
+  weight: 20
+
+entity.service_rate.collection:
+  title: 'Tarifario RTM / Vehículos'
+  description: 'Consultar tarifas vigentes por tipo de vehículo.'
+  parent: rtm_core.admin_config_rtm
+  route_name: entity.service_rate.collection
+  weight: 30
+
+entity.soat_rate.collection:
+  title: 'Tarifario SOAT'
+  description: 'Consultar tarifas SOAT por rangos y vigencias.'
+  parent: rtm_core.admin_config_rtm
+  route_name: entity.soat_rate.collection
+  weight: 40
+
+rtm_core.rate_import:
+  title: 'Importar tarifarios Excel'
+  description: 'Importar tarifas RTM y SOAT desde archivos Excel/CSV.'
+  parent: rtm_core.admin_config_rtm
+  route_name: rtm_core.rate_import
+  weight: 50
+
+entity.rtm_cda.collection:
+  title: 'Organizaciones CDA'
+  description: 'Administrar organizaciones CDA, cupos de crédito y límite de usuarios.'
+  parent: system.admin_structure
+  route_name: entity.rtm_cda.collection
+  weight: 10

@@ -1,0 +1,22 @@
+langcode: es
+status: true
+dependencies:
+  config:
+    - field.storage.service_request.tonnage
+    - rtm_core.service_request_type.soat
+id: service_request.soat.tonnage
+field_name: tonnage
+entity_type: service_request
+bundle: soat
+label: 'Capacidad de carga (toneladas)'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: 0.01
+  max: null
+  prefix: ''
+  suffix: ' t'
+field_type: decimal

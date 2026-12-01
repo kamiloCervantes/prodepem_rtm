@@ -1,0 +1,286 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for RTM Core.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Database\Query\AlterableInterface;
+use Drupal\Core\Database\Query\SelectInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\rtm_core\Form\OrganizationUserForm;
+use Drupal\user\UserInterface;
+
+/**
+ * Implements hook_entity_base_field_info().
+ *
+ * @phpstan-return array<string, \Drupal\Core\Field\FieldDefinitionInterface>
+ */
+function rtm_core_entity_base_field_info(EntityTypeInterface $entity_type): array {
+  $fields = [];
+
+  if ($entity_type->id() === 'user') {
+    $fields['cda_id'] = BaseFieldDefinition::create('entity_reference')
+      ->setLabel(t('Organización CDA'))
+      ->setDescription(t('Organización CDA a la que pertenece este usuario.'))
+      ->setSetting('target_type', 'rtm_cda')
+      ->setSetting('handler', 'default')
+      ->setDisplayOptions('form', [
+        'type' => 'entity_reference_autocomplete',
+        'weight' => 10,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+  }
+
+  return $fields;
+}
+
+/**
+ * Implements hook_entity_type_alter().
+ *
+ * @phpstan-param array<string, \Drupal\Core\Entity\EntityTypeInterface> $entity_types
+ */
+function rtm_core_entity_type_alter(array &$entity_types): void {
+  if (isset($entity_types['user'])) {
+    $entity_types['user']->addConstraint('OrganizationUserLimit');
+    $entity_types['user']->addConstraint('RtmCdaRequiredForRole');
+  }
+}
+
+/**
+ * Implements hook_entity_type_build().
+ *
+ * @phpstan-param array<string, \Drupal\Core\Entity\EntityTypeInterface> $entity_types
+ */
+function rtm_core_entity_type_build(array &$entity_types): void {
+  if (isset($entity_types['user'])) {
+    $entity_types['user']->setFormClass('org_register', OrganizationUserForm::class);
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_create_access() for user.
+ *
+ * @phpstan-param array<string, mixed> $context
+ */
+function rtm_core_user_create_access(AccountInterface $account, array $context, string $entity_bundle): AccessResultInterface {
+  if ($account->hasPermission('manage own organization users')) {
+    /** @var \Drupal\rtm_core\Service\OrganizationContextInterface $orgContext */
+    $orgContext = \Drupal::service('rtm_core.organization_context');
+    $cda = $orgContext->getUserCda($account);
+    if ($cda !== NULL && $cda->isActive()) {
+      return AccessResult::allowed()
+        ->cachePerUser()
+        ->cachePerPermissions()
+        ->addCacheableDependency($cda);
+    }
+  }
+
+  return AccessResult::neutral()->cachePerPermissions();
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for user.
+ */
+function rtm_core_user_access(EntityInterface $entity, string $operation, AccountInterface $account): AccessResultInterface {
+  if (!$entity instanceof UserInterface) {
+    return AccessResult::neutral();
+  }
+
+  if ($account->hasPermission('administer users')) {
+    return AccessResult::neutral()->cachePerPermissions();
+  }
+
+  if (!$account->hasPermission('manage own organization users')) {
+    return AccessResult::neutral()->cachePerPermissions();
+  }
+
+  // Allow managing own profile as normal when uid matches, except deletion.
+  if ($operation === 'delete') {
+    return AccessResult::forbidden('Los usuarios de organización no se pueden eliminar.')
+      ->cachePerPermissions();
+  }
+
+  if (!in_array($operation, ['view', 'update'], TRUE)) {
+    return AccessResult::neutral()->cachePerPermissions();
+  }
+
+  /** @var \Drupal\rtm_core\Service\OrganizationContextInterface $orgContext */
+  $orgContext = \Drupal::service('rtm_core.organization_context');
+  $adminCdaId = $orgContext->getUserCdaId($account);
+  $targetCdaId = $orgContext->getUserCdaId($entity);
+
+  if ($adminCdaId === NULL || $targetCdaId !== $adminCdaId) {
+    return AccessResult::forbidden('No puedes acceder a usuarios de otra organización.')
+      ->cachePerUser()
+      ->cachePerPermissions()
+      ->addCacheableDependency($entity);
+  }
+
+  if ($entity->hasRole('administrator') || $entity->hasRole('distribuidor')) {
+    return AccessResult::forbidden('No puedes gestionar cuentas con roles globales.')
+      ->cachePerUser()
+      ->addCacheableDependency($entity);
+  }
+
+  return AccessResult::allowed()
+    ->cachePerUser()
+    ->cachePerPermissions()
+    ->addCacheableDependency($entity);
+}
+
+/**
+ * Implements hook_entity_field_access().
+ *
+ * @phpstan-param \Drupal\Core\Field\FieldItemListInterface<\Drupal\Core\Field\FieldItemInterface>|null $items
+ */
+function rtm_core_entity_field_access(
+  string $operation,
+  FieldDefinitionInterface $field_definition,
+  AccountInterface $account,
+  ?FieldItemListInterface $items = NULL,
+): AccessResultInterface {
+  $entityType = $field_definition->getTargetEntityTypeId();
+  $fieldName = $field_definition->getName();
+
+  if ($entityType === 'payment' && in_array($fieldName, ['gateway_cost', 'net_amount'], TRUE)) {
+    if ($account->hasPermission('view any payment')) {
+      return AccessResult::allowed()->cachePerPermissions();
+    }
+    return AccessResult::forbidden()->cachePerPermissions();
+  }
+
+  if ($entityType === 'payment_item' && $fieldName === 'amount' && $operation === 'edit') {
+    return AccessResult::forbidden('El valor de una línea de pago no es editable.');
+  }
+
+  if ($entityType !== 'user' || $operation !== 'edit') {
+    return AccessResult::neutral();
+  }
+
+  // Only site admins or CDA administrators (distribuidor) can assign cda_id.
+  if ($fieldName === 'cda_id') {
+    if ($account->hasPermission('administer users') || $account->hasPermission('administer rtm_cda')) {
+      return AccessResult::allowed()->cachePerPermissions();
+    }
+    return AccessResult::forbidden()->cachePerPermissions();
+  }
+
+  if (in_array($fieldName, ['name', 'mail', 'pass', 'status'], TRUE)
+    && $account->hasPermission('manage own organization users')
+    && $items !== NULL) {
+    $targetUser = $items->getEntity();
+    if ($targetUser instanceof UserInterface) {
+      if ($fieldName === 'status' && !$targetUser->isNew() && (int) $targetUser->id() === (int) $account->id()) {
+        return AccessResult::forbidden()->cachePerUser();
+      }
+      /** @var \Drupal\rtm_core\Service\OrganizationContextInterface $orgContext */
+      $orgContext = \Drupal::service('rtm_core.organization_context');
+      $adminCdaId = $orgContext->getUserCdaId($account);
+      $targetCdaId = $targetUser->isNew() ? $adminCdaId : $orgContext->getUserCdaId($targetUser);
+      if ($adminCdaId !== NULL && $targetCdaId === $adminCdaId) {
+        return AccessResult::allowed()
+          ->cachePerUser()
+          ->cachePerPermissions()
+          ->addCacheableDependency($targetUser);
+      }
+    }
+  }
+
+  return AccessResult::neutral();
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_form.
+ *
+ * Defense-in-depth if an organization admin edits a user via /user/{uid}/edit.
+ *
+ * @phpstan-param array<string, mixed> $form
+ */
+function rtm_core_form_user_form_alter(array &$form, FormStateInterface $form_state): void {
+  $currentUser = \Drupal::currentUser();
+  if ($currentUser->hasPermission('administer users') || !$currentUser->hasPermission('manage own organization users')) {
+    return;
+  }
+
+  if (isset($form['cda_id'])) {
+    $form['cda_id']['#disabled'] = TRUE;
+  }
+  if (isset($form['actions']['delete'])) {
+    $form['actions']['delete']['#access'] = FALSE;
+  }
+}
+
+/**
+ * Implements hook_query_TAG_alter() for service_request_access.
+ */
+function rtm_core_query_service_request_access_alter(AlterableInterface $query): void {
+  _rtm_core_apply_cda_query_filter($query, 'service_request', 'view own service_request', 'view any service_request');
+}
+
+/**
+ * Implements hook_query_TAG_alter() for payment_access.
+ */
+function rtm_core_query_payment_access_alter(AlterableInterface $query): void {
+  _rtm_core_apply_cda_query_filter($query, 'payment', 'view own payment', 'view any payment');
+}
+
+/**
+ * Applies organization CDA scoping to entity select queries.
+ */
+function _rtm_core_apply_cda_query_filter(
+  AlterableInterface $query,
+  string $baseTable,
+  string $ownPermission,
+  string $anyPermission,
+): void {
+  if (!$query instanceof SelectInterface) {
+    return;
+  }
+
+  $account = $query->getMetaData('account');
+  if (!$account instanceof AccountInterface) {
+    $account = \Drupal::currentUser();
+  }
+
+  if ($account->hasPermission($anyPermission) || $account->hasPermission('administer rtm settings')) {
+    return;
+  }
+
+  if (!$account->hasPermission($ownPermission)) {
+    $query->where('1 = 0');
+    return;
+  }
+
+  /** @var \Drupal\rtm_core\Service\OrganizationContextInterface $orgContext */
+  $orgContext = \Drupal::service('rtm_core.organization_context');
+  $cdaId = $orgContext->getUserCdaId($account);
+  if ($cdaId === NULL) {
+    $query->where('1 = 0');
+    return;
+  }
+
+  $tables = $query->getTables();
+  $alias = NULL;
+  foreach ($tables as $tableAlias => $tableInfo) {
+    if (($tableInfo['table'] ?? '') === $baseTable) {
+      $alias = $tableAlias;
+      break;
+    }
+  }
+
+  if ($alias !== NULL) {
+    $query->condition($alias . '.cda_id', $cdaId);
+  }
+}

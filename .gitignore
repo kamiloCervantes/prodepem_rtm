@@ -20,8 +20,9 @@ composer.lock
 /web/sites/*/private
 /web/sites/simpletest
 /private
-/config/sync
-!/config/sync/.htaccess
+# Versionar config/sync y config/splits en Git (Etapa 0 RTM)
+!/config/sync
+!/config/splits
 
 # Environment
 .env
@@ -42,3 +43,4 @@ node_modules/
 .lando
 .lando.yml
 .lando.php.ini
+.phpunit.result.cache

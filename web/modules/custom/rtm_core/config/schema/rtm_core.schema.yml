@@ -1,0 +1,65 @@
+rtm_core.service_request_type.*:
+  type: config_entity
+  label: 'Tipo de solicitud RTM'
+  mapping:
+    id:
+      type: string
+      label: 'Nombre máquina'
+    label:
+      type: label
+      label: 'Etiqueta'
+    allowed_payment_modes:
+      type: sequence
+      label: 'Modos de pago permitidos'
+      sequence:
+        type: string
+        label: 'Modo de pago'
+    rate_calculator:
+      type: string
+      label: 'Plugin calculador de tarifa'
+    status:
+      type: boolean
+      label: 'Estado'
+
+rtm_core.payment_mode.*:
+  type: config_entity
+  label: 'Modo de pago RTM'
+  mapping:
+    id:
+      type: string
+      label: 'Nombre máquina'
+    label:
+      type: label
+      label: 'Etiqueta'
+    online_charge:
+      type: boolean
+      label: 'Cobro en línea'
+    due_days:
+      type: integer
+      label: 'Plazo de vencimiento (días)'
+    allows_batch:
+      type: boolean
+      label: 'Permite pago por bloque'
+    weight:
+      type: integer
+      label: 'Peso'
+    status:
+      type: boolean
+      label: 'Estado'
+
+rtm_core.settings:
+  type: config_object
+  label: 'Configuración general RTM'
+  mapping:
+    credit_due_days:
+      type: integer
+      label: 'Plazo de pago a crédito en días'
+    block_on_overdue:
+      type: boolean
+      label: 'Bloquear solicitudes a crédito con facturas vencidas'
+    payment_link_ttl_minutes:
+      type: integer
+      label: 'Tiempo de expiración del link de pago (minutos)'
+    active_gateway:
+      type: string
+      label: 'Pasarela de pago activa'

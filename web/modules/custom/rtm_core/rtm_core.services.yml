@@ -1,0 +1,49 @@
+services:
+  logger.channel.rtm_core:
+    parent: logger.channel_base
+    arguments: ['rtm_core']
+
+  rtm_core.organization_context:
+    class: Drupal\rtm_core\Service\OrganizationContext
+    arguments: ['@current_user', '@entity_type.manager']
+  Drupal\rtm_core\Service\OrganizationContextInterface: '@rtm_core.organization_context'
+
+  plugin.manager.rtm_rate_calculator:
+    class: Drupal\rtm_core\Plugin\RateCalculator\RateCalculatorManager
+    parent: default_plugin_manager
+
+  rtm_core.rate_importer:
+    class: Drupal\rtm_core\Service\RateImporterService
+    arguments: ['@entity_type.manager']
+
+  rtm_core.request_number_generator:
+    class: Drupal\rtm_core\Service\RequestNumberGenerator
+    arguments: ['@database', '@lock']
+
+  rtm_core.credit_quota:
+    class: Drupal\rtm_core\Service\CreditQuotaService
+    arguments: ['@entity_type.manager', '@config.factory']
+
+  rtm_core.request_state_manager:
+    class: Drupal\rtm_core\Service\RequestStateManager
+    arguments: ['@entity_type.manager', '@config.factory', '@event_dispatcher', '@datetime.time']
+
+  rtm_core.payment_builder:
+    class: Drupal\rtm_core\Service\PaymentBuilder
+    arguments: ['@entity_type.manager', '@lock', '@rtm_core.request_number_generator', '@uuid', '@database']
+
+  rtm_core.payment_state_manager:
+    class: Drupal\rtm_core\Service\PaymentStateManager
+    arguments: ['@entity_type.manager', '@rtm_core.request_state_manager', '@datetime.time']
+
+  plugin.manager.rtm_payment_gateway:
+    class: Drupal\rtm_core\Plugin\PaymentGateway\PaymentGatewayManager
+    parent: default_plugin_manager
+
+  rtm_core.payment_gateway_resolver:
+    class: Drupal\rtm_core\Service\PaymentGatewayResolver
+    arguments: ['@plugin.manager.rtm_payment_gateway', '@config.factory']
+
+  rtm_core.payment_checkout:
+    class: Drupal\rtm_core\Service\PaymentCheckoutService
+    arguments: ['@rtm_core.payment_builder', '@rtm_core.payment_gateway_resolver', '@rtm_core.payment_state_manager']

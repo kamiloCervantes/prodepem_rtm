@@ -1,0 +1,10 @@
+langcode: es
+status: true
+dependencies: {  }
+id: rtm
+label: 'Revisión Técnico-Mecánica (RTM)'
+allowed_payment_modes:
+  - prepago
+  - pago_7_dias
+  - sin_metodo
+rate_calculator: vehicle_type_table

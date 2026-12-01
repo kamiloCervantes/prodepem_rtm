@@ -1,0 +1,16 @@
+langcode: es
+status: false
+dependencies: {  }
+id: prod
+label: Producción
+description: 'Configuración exclusiva para producción (sin módulos de desarrollo ni logs verbosos).'
+weight: 30
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/splits/prod
+module: {  }
+theme: {  }
+complete_list: {  }
+partial_list:
+  - system.logging

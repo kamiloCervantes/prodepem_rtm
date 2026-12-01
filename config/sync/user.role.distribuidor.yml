@@ -1,0 +1,29 @@
+langcode: es
+status: true
+dependencies:
+  config:
+    - rtm_core.payment_mode.sin_metodo
+    - rtm_core.service_request_type.rtm
+    - rtm_core.service_request_type.soat
+  module:
+    - rtm_core
+id: distribuidor
+label: Distribuidor
+weight: 2
+is_admin: false
+permissions:
+  - 'access rtm dashboard'
+  - 'access rtm reports'
+  - 'administer rtm_cda'
+  - 'cancel service_request'
+  - 'create service_request rtm'
+  - 'create service_request soat'
+  - 'pay service_request'
+  - 'register manual payment'
+  - 'update service_request progress'
+  - 'use payment mode sin_metodo'
+  - 'view any payment'
+  - 'view any service_request'
+  - 'view own payment'
+  - 'view own service_request'
+  - 'void payment'

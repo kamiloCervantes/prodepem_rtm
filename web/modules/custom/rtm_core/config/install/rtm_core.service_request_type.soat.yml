@@ -1,0 +1,10 @@
+langcode: es
+status: true
+dependencies: {  }
+id: soat
+label: SOAT
+allowed_payment_modes:
+  - prepago
+  - pago_7_dias
+  - sin_metodo
+rate_calculator: soat_table

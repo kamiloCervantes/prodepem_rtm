@@ -1,0 +1,5 @@
+langcode: es
+credit_due_days: 7
+block_on_overdue: true
+payment_link_ttl_minutes: 60
+active_gateway: fake

@@ -1,0 +1,23 @@
+langcode: es
+status: true
+dependencies:
+  config:
+    - rtm_core.payment_mode.prepago
+    - rtm_core.service_request_type.rtm
+    - rtm_core.service_request_type.soat
+  module:
+    - rtm_core
+id: cda_admin
+label: 'Administrador de organización CDA'
+weight: 3
+is_admin: false
+permissions:
+  - 'access rtm dashboard'
+  - 'access rtm reports'
+  - 'create service_request rtm'
+  - 'create service_request soat'
+  - 'manage own organization users'
+  - 'pay service_request'
+  - 'use payment mode prepago'
+  - 'view own payment'
+  - 'view own service_request'

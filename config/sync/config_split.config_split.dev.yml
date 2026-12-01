@@ -1,0 +1,16 @@
+langcode: es
+status: false
+dependencies: {  }
+id: dev
+label: Desarrollo
+description: 'Configuración exclusiva para ambiente local/desarrollo (verbose logs, devel).'
+weight: 10
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/splits/dev
+module: {  }
+theme: {  }
+complete_list: {  }
+partial_list:
+  - system.logging

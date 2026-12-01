@@ -1,0 +1,19 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - rtm_core
+id: service_request.passenger_capacity
+field_name: passenger_capacity
+entity_type: service_request
+type: integer
+settings:
+  unsigned: true
+  size: normal
+module: core
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

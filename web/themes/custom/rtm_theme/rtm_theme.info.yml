@@ -1,0 +1,15 @@
+name: 'RTM Theme'
+type: theme
+description: 'Tema front-end para la plataforma de solicitudes y pagos RTM/SOAT PRODEPEM.'
+package: 'Prodepem RTM'
+core_version_requirement: ^11
+base theme: olivero
+libraries:
+  - rtm_theme/global-styling
+regions:
+  header: 'Encabezado'
+  sidebar: 'Menú lateral'
+  breadcrumb: 'Migas de pan'
+  highlighted: 'Mensajes destacados'
+  content: 'Contenido principal'
+  footer: 'Pie de página'

@@ -1,0 +1,19 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - rtm_core
+id: service_request.vehicle_model_year
+field_name: vehicle_model_year
+entity_type: service_request
+type: integer
+settings:
+  unsigned: true
+  size: normal
+module: core
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

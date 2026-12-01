@@ -1,0 +1,18 @@
+langcode: es
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.code
+    - taxonomy.vocabulary.vehicle_type
+id: taxonomy_term.vehicle_type.code
+field_name: code
+entity_type: taxonomy_term
+bundle: vehicle_type
+label: Código
+description: 'Código del tipo de vehículo usado en el tarifario Excel.'
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

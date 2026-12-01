@@ -1,0 +1,8 @@
+langcode: es
+status: true
+dependencies: {  }
+name: 'Tipos de vehículo RTM'
+vid: vehicle_type
+description: 'Catálogo normalizado de tipos de vehículo para el tarifario RTM/SOAT.'
+weight: 0
+new_revision: false

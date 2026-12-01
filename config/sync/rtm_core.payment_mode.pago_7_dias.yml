@@ -1,0 +1,9 @@
+langcode: es
+status: true
+dependencies: {  }
+id: pago_7_dias
+label: 'Pago a 7 días'
+online_charge: true
+due_days: 7
+allows_batch: true
+weight: 1

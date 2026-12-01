@@ -1,0 +1,10 @@
+parameters:
+  level: 6
+  paths:
+    - web/modules/custom/rtm_core
+    - web/modules/custom/rtm_refacil
+  fileExtensions:
+    - php
+    - module
+    - inc
+    - install

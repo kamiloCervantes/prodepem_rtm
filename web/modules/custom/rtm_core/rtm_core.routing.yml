@@ -1,0 +1,392 @@
+entity.rtm_cda.collection:
+  path: '/admin/rtm/cda'
+  defaults:
+    _entity_list: 'rtm_cda'
+    _title: 'Organizaciones CDA'
+  requirements:
+    _permission: 'administer rtm_cda'
+
+entity.rtm_cda.add_form:
+  path: '/admin/rtm/cda/add'
+  defaults:
+    _entity_form: 'rtm_cda.add'
+    _title: 'Nueva organización CDA'
+  requirements:
+    _permission: 'administer rtm_cda'
+
+entity.rtm_cda.edit_form:
+  path: '/admin/rtm/cda/{rtm_cda}/edit'
+  defaults:
+    _entity_form: 'rtm_cda.edit'
+    _title: 'Editar organización CDA'
+  requirements:
+    _permission: 'administer rtm_cda'
+  options:
+    parameters:
+      rtm_cda:
+        type: entity:rtm_cda
+
+entity.rtm_cda.delete_form:
+  path: '/admin/rtm/cda/{rtm_cda}/delete'
+  defaults:
+    _entity_form: 'rtm_cda.delete'
+    _title: 'Eliminar organización CDA'
+  requirements:
+    _permission: 'administer rtm_cda'
+  options:
+    parameters:
+      rtm_cda:
+        type: entity:rtm_cda
+
+rtm_core.organization_users:
+  path: '/organizacion/usuarios'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\OrganizationUserController::listUsers'
+    _title: 'Usuarios de mi organización'
+  requirements:
+    _custom_access: '\Drupal\rtm_core\Controller\OrganizationUserController::accessOrganizationManagement'
+
+rtm_core.organization_user_add:
+  path: '/organizacion/usuarios/nuevo'
+  defaults:
+    _entity_form: 'user.org_register'
+    _title: 'Nuevo usuario de la organización'
+  requirements:
+    _custom_access: '\Drupal\rtm_core\Controller\OrganizationUserController::accessOrganizationManagement'
+
+rtm_core.organization_user_edit:
+  path: '/organizacion/usuarios/{user}/edit'
+  defaults:
+    _entity_form: 'user.org_register'
+    _title: 'Editar usuario de la organización'
+  requirements:
+    _custom_access: '\Drupal\rtm_core\Controller\OrganizationUserController::accessEditOrganizationUser'
+  options:
+    parameters:
+      user:
+        type: entity:user
+
+rtm_core.settings:
+  path: '/admin/config/rtm/settings'
+  defaults:
+    _form: '\Drupal\rtm_core\Form\RtmSettingsForm'
+    _title: 'Ajustes generales RTM'
+  requirements:
+    _permission: 'administer rtm settings'
+
+entity.service_request_type.collection:
+  path: '/admin/config/rtm/service-request-types'
+  defaults:
+    _entity_list: 'service_request_type'
+    _title: 'Tipos de solicitud RTM'
+  requirements:
+    _permission: 'administer rtm settings'
+
+entity.service_request_type.add_form:
+  path: '/admin/config/rtm/service-request-types/add'
+  defaults:
+    _entity_form: 'service_request_type.add'
+    _title: 'Nuevo tipo de solicitud'
+  requirements:
+    _permission: 'administer rtm settings'
+
+entity.service_request_type.edit_form:
+  path: '/admin/config/rtm/service-request-types/{service_request_type}/edit'
+  defaults:
+    _entity_form: 'service_request_type.edit'
+    _title: 'Editar tipo de solicitud'
+  requirements:
+    _permission: 'administer rtm settings'
+
+entity.service_request_type.delete_form:
+  path: '/admin/config/rtm/service-request-types/{service_request_type}/delete'
+  defaults:
+    _entity_form: 'service_request_type.delete'
+    _title: 'Eliminar tipo de solicitud'
+  requirements:
+    _permission: 'administer rtm settings'
+
+entity.payment_mode.collection:
+  path: '/admin/config/rtm/payment-modes'
+  defaults:
+    _entity_list: 'payment_mode'
+    _title: 'Modos de pago RTM'
+  requirements:
+    _permission: 'administer rtm settings'
+
+entity.payment_mode.add_form:
+  path: '/admin/config/rtm/payment-modes/add'
+  defaults:
+    _entity_form: 'payment_mode.add'
+    _title: 'Nuevo modo de pago'
+  requirements:
+    _permission: 'administer rtm settings'
+
+entity.payment_mode.edit_form:
+  path: '/admin/config/rtm/payment-modes/{payment_mode}/edit'
+  defaults:
+    _entity_form: 'payment_mode.edit'
+    _title: 'Editar modo de pago'
+  requirements:
+    _permission: 'administer rtm settings'
+
+entity.payment_mode.delete_form:
+  path: '/admin/config/rtm/payment-modes/{payment_mode}/delete'
+  defaults:
+    _entity_form: 'payment_mode.delete'
+    _title: 'Eliminar modo de pago'
+  requirements:
+    _permission: 'administer rtm settings'
+
+entity.service_rate.collection:
+  path: '/admin/config/rtm/tarifas'
+  defaults:
+    _entity_list: 'service_rate'
+    _title: 'Tarifario por tipo de vehículo'
+  requirements:
+    _permission: 'administer service rates'
+
+entity.service_rate.add_form:
+  path: '/admin/config/rtm/tarifas/add'
+  defaults:
+    _entity_form: 'service_rate.add'
+    _title: 'Nueva tarifa'
+  requirements:
+    _permission: 'administer service rates'
+
+entity.service_rate.edit_form:
+  path: '/admin/config/rtm/tarifas/{service_rate}/edit'
+  defaults:
+    _entity_form: 'service_rate.edit'
+    _title: 'Editar tarifa'
+  requirements:
+    _permission: 'administer service rates'
+
+entity.service_rate.delete_form:
+  path: '/admin/config/rtm/tarifas/{service_rate}/delete'
+  defaults:
+    _entity_form: 'service_rate.delete'
+    _title: 'Eliminar tarifa'
+  requirements:
+    _permission: 'administer service rates'
+
+entity.soat_rate.collection:
+  path: '/admin/config/rtm/tarifas-soat'
+  defaults:
+    _entity_list: 'soat_rate'
+    _title: 'Tarifario SOAT'
+  requirements:
+    _permission: 'administer service rates'
+
+entity.soat_rate.add_form:
+  path: '/admin/config/rtm/tarifas-soat/add'
+  defaults:
+    _entity_form: 'soat_rate.add'
+    _title: 'Nueva tarifa SOAT'
+  requirements:
+    _permission: 'administer service rates'
+
+entity.soat_rate.edit_form:
+  path: '/admin/config/rtm/tarifas-soat/{soat_rate}/edit'
+  defaults:
+    _entity_form: 'soat_rate.edit'
+    _title: 'Editar tarifa SOAT'
+  requirements:
+    _permission: 'administer service rates'
+
+entity.soat_rate.delete_form:
+  path: '/admin/config/rtm/tarifas-soat/{soat_rate}/delete'
+  defaults:
+    _entity_form: 'soat_rate.delete'
+    _title: 'Eliminar tarifa SOAT'
+  requirements:
+    _permission: 'administer service rates'
+
+rtm_core.rate_import:
+  path: '/admin/config/rtm/tarifas/importar'
+  defaults:
+    _form: '\Drupal\rtm_core\Form\RateImportForm'
+    _title: 'Importar tarifario Excel'
+  requirements:
+    _permission: 'administer service rates'
+
+rtm_core.rate_template:
+  path: '/admin/config/rtm/tarifas/plantilla/{tipo}'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\RateTemplateController::downloadTemplate'
+    _title: 'Descargar plantilla tarifario'
+  requirements:
+    _permission: 'administer service rates'
+
+entity.service_request.collection:
+  path: '/solicitudes'
+  defaults:
+    _entity_list: 'service_request'
+    _title: 'Solicitudes de servicio'
+  requirements:
+    _permission: 'view own service_request+view any service_request'
+
+rtm_core.service_request_create:
+  path: '/solicitudes/nueva/{tipo}'
+  defaults:
+    _form: '\Drupal\rtm_core\Form\ServiceRequestCreateForm'
+    _title: 'Nueva solicitud de servicio'
+  requirements:
+    _custom_access: '\Drupal\rtm_core\Controller\ServiceRequestController::accessCreateForm'
+
+entity.service_request.canonical:
+  path: '/solicitudes/{service_request}'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\ServiceRequestController::detail'
+    _title_callback: '\Drupal\rtm_core\Controller\ServiceRequestController::detailTitle'
+  requirements:
+    _entity_access: 'service_request.view'
+  options:
+    parameters:
+      service_request:
+        type: entity:service_request
+
+rtm_core.service_request_transition:
+  path: '/solicitudes/{service_request}/estado/{target_status}'
+  defaults:
+    _form: '\Drupal\rtm_core\Form\ServiceRequestTransitionForm'
+    _title: 'Actualizar estado de solicitud'
+  requirements:
+    _custom_access: '\Drupal\rtm_core\Controller\ServiceRequestController::accessTransition'
+  options:
+    parameters:
+      service_request:
+        type: entity:service_request
+
+entity.service_request.delete_form:
+  path: '/solicitudes/{service_request}/delete'
+  defaults:
+    _entity_form: 'service_request.delete'
+    _title: 'Eliminar solicitud'
+  requirements:
+    _entity_access: 'service_request.delete'
+  options:
+    parameters:
+      service_request:
+        type: entity:service_request
+
+rtm_core.pending_requests_pay:
+  path: '/solicitudes/por-pagar'
+  defaults:
+    _form: '\Drupal\rtm_core\Form\PendingRequestsPayForm'
+    _title: 'Solicitudes por pagar'
+  requirements:
+    _permission: 'pay service_request'
+
+rtm_core.service_request_order_pdf:
+  path: '/solicitudes/{service_request}/orden-pago'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\PaymentController::downloadOrderPdf'
+    _title: 'Orden de pago PDF'
+  requirements:
+    _entity_access: 'service_request.view'
+  options:
+    parameters:
+      service_request:
+        type: entity:service_request
+
+entity.payment.collection:
+  path: '/pagos'
+  defaults:
+    _entity_list: 'payment'
+    _title: 'Pagos'
+  requirements:
+    _permission: 'view own payment+view any payment'
+
+rtm_core.manual_payment:
+  path: '/pagos/manual'
+  defaults:
+    _form: '\Drupal\rtm_core\Form\ManualPaymentForm'
+    _title: 'Registrar pago manual'
+  requirements:
+    _permission: 'register manual payment'
+
+entity.payment.canonical:
+  path: '/pagos/{payment}'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\PaymentController::detail'
+    _title_callback: '\Drupal\rtm_core\Controller\PaymentController::detailTitle'
+  requirements:
+    _entity_access: 'payment.view'
+  options:
+    parameters:
+      payment:
+        type: entity:payment
+
+rtm_core.fake_gateway_checkout:
+  path: '/pagos/{payment}/fake-checkout'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\PaymentController::fakeCheckout'
+    _title: 'Pasarela simulada'
+  requirements:
+    _entity_access: 'payment.view'
+    _permission: 'pay service_request'
+  options:
+    parameters:
+      payment:
+        type: entity:payment
+
+rtm_core.payment_return:
+  path: '/pagos/{payment}/retorno'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\PaymentController::handleReturn'
+    _title: 'Resultado del pago'
+  requirements:
+    _entity_access: 'payment.view'
+  options:
+    parameters:
+      payment:
+        type: entity:payment
+
+rtm_core.payment_resolve_revision:
+  path: '/pagos/{payment}/resolver'
+  defaults:
+    _form: '\Drupal\rtm_core\Form\PaymentResolveRevisionForm'
+    _title: 'Resolver pago en revisión'
+  requirements:
+    _custom_access: '\Drupal\rtm_core\Controller\PaymentController::accessResolveRevision'
+  options:
+    parameters:
+      payment:
+        type: entity:payment
+
+rtm_core.payment_void:
+  path: '/pagos/{payment}/anular'
+  defaults:
+    _form: '\Drupal\rtm_core\Form\PaymentVoidForm'
+    _title: 'Anular pago'
+  requirements:
+    _custom_access: '\Drupal\rtm_core\Controller\PaymentController::accessVoid'
+  options:
+    parameters:
+      payment:
+        type: entity:payment
+
+rtm_core.payment_receipt_pdf:
+  path: '/pagos/{payment}/comprobante'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\PaymentController::downloadReceiptPdf'
+    _title: 'Comprobante PDF'
+  requirements:
+    _entity_access: 'payment.view'
+  options:
+    parameters:
+      payment:
+        type: entity:payment
+
+entity.payment_item.edit_form:
+  path: '/pagos/linea/{payment_item}/edit'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\PaymentController::detail'
+    _title: 'Editar línea de pago'
+  requirements:
+    _entity_access: 'payment_item.update'
+  options:
+    parameters:
+      payment_item:
+        type: entity:payment_item

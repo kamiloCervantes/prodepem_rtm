@@ -1,0 +1,9 @@
+langcode: es
+status: true
+dependencies: {  }
+id: sin_metodo
+label: 'Sin método de pago'
+online_charge: false
+due_days: 0
+allows_batch: true
+weight: 2

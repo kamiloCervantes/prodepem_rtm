@@ -1,0 +1,50 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - options
+    - rtm_core
+id: service_request.soat_category
+field_name: soat_category
+entity_type: service_request
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: ciclomotor
+      label: Ciclomotor
+    -
+      value: motos
+      label: Motos
+    -
+      value: camperos_camionetas
+      label: 'Camperos y camionetas'
+    -
+      value: carga_mixto
+      label: 'Carga o mixto'
+    -
+      value: autos_familiares
+      label: 'Autos familiares'
+    -
+      value: pasajeros_6_omas
+      label: 'Vehículos de 6 o más pasajeros'
+    -
+      value: autos_negocios_taxis
+      label: 'Autos de negocios y taxis'
+    -
+      value: publico_urbano
+      label: 'Servicio público urbano'
+    -
+      value: publico_intermunicipal
+      label: 'Servicio público intermunicipal'
+    -
+      value: oficiales_especiales
+      label: 'Oficiales y especiales'
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

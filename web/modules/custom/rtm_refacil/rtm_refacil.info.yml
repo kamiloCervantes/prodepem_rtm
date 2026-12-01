@@ -1,0 +1,8 @@
+name: 'RTM Refácil Pay'
+type: module
+description: 'Integración de pagos en línea con Refácil Pay API 2.0.'
+package: 'Prodepem RTM'
+core_version_requirement: ^11
+dependencies:
+  - rtm_core:rtm_core
+  - key:key

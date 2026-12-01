@@ -1,0 +1,9 @@
+langcode: es
+status: true
+dependencies: {  }
+id: prepago
+label: Prepago
+online_charge: true
+due_days: 0
+allows_batch: false
+weight: 0

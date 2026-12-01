@@ -1,0 +1,20 @@
+langcode: es
+status: true
+dependencies:
+  config:
+    - field.storage.service_request.scheduled_date
+    - rtm_core.service_request_type.rtm
+  module:
+    - datetime
+id: service_request.rtm.scheduled_date
+field_name: scheduled_date
+entity_type: service_request
+bundle: rtm
+label: 'Fecha programada RTM'
+description: 'Fecha en la que se programará la revisión técnico-mecánica.'
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

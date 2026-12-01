@@ -1,0 +1,16 @@
+langcode: es
+status: false
+dependencies: {  }
+id: qa
+label: QA
+description: 'Configuración exclusiva para ambiente de pruebas / certificación Refácil QA.'
+weight: 20
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/splits/qa
+module: {  }
+theme: {  }
+complete_list: {  }
+partial_list:
+  - system.logging

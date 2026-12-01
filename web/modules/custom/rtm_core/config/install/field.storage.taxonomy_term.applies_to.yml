@@ -1,0 +1,29 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - options
+    - taxonomy
+id: taxonomy_term.applies_to
+field_name: applies_to
+entity_type: taxonomy_term
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: rtm
+      label: RTM
+    -
+      value: soat
+      label: SOAT
+    -
+      value: ambos
+      label: Ambos
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

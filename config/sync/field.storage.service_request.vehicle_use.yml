@@ -1,0 +1,26 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - options
+    - rtm_core
+id: service_request.vehicle_use
+field_name: vehicle_use
+entity_type: service_request
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: particular
+      label: Particular
+    -
+      value: publico
+      label: Público
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

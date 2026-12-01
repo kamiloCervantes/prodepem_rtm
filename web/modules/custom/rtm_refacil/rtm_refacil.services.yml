@@ -1,0 +1,4 @@
+services:
+  logger.channel.rtm_refacil:
+    parent: logger.channel_base
+    arguments: ['rtm_refacil']

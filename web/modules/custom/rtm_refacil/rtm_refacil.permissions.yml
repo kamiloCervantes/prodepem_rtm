@@ -1,0 +1,4 @@
+administer rtm refacil:
+  title: 'Administrar pasarela Refácil'
+  description: 'Configurar ambiente, credenciales Key y parámetros de Refácil Pay API 2.0.'
+  restrict access: true

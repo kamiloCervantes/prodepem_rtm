@@ -1,0 +1,24 @@
+name: 'RTM Core'
+type: module
+description: 'Núcleo de gestión de solicitudes RTM/SOAT, organizaciones CDA, tarifario y pagos.'
+package: 'Prodepem RTM'
+core_version_requirement: ^11
+dependencies:
+  - drupal:user
+  - drupal:field
+  - drupal:options
+  - drupal:taxonomy
+  - drupal:datetime
+  - drupal:telephone
+  - drupal:text
+  - drupal:filter
+  - drupal:link
+  - drupal:file
+  - drupal:views
+  - views_bulk_operations:views_bulk_operations
+  - views_data_export:views_data_export
+  - better_exposed_filters:better_exposed_filters
+  - charts:charts
+  - entity_print:entity_print
+  - key:key
+  - symfony_mailer:symfony_mailer

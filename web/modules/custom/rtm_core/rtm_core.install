@@ -1,0 +1,556 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for RTM Core.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Entity\EntityFormMode;
+use Drupal\Core\StreamWrapper\PrivateStream;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\rtm_core\Entity\ServiceRequestTypeInterface;
+use Drupal\rtm_core\Entity\SoatRateInterface;
+use Drupal\taxonomy\Entity\Vocabulary;
+use Drupal\user\Entity\Role;
+use Drupal\user\UserInterface;
+
+/**
+ * Implements hook_requirements().
+ *
+ * @phpstan-return array<string, array<string, mixed>>
+ */
+function rtm_core_requirements(string $phase): array {
+  $requirements = [];
+  if ($phase === 'runtime') {
+    $private_path = PrivateStream::basePath();
+    $requirements['rtm_core_private_fs'] = [
+      'title' => t('RTM Core: Sistema de archivos privado'),
+      'value' => $private_path ?: t('No configurado'),
+      'severity' => $private_path ? REQUIREMENT_OK : REQUIREMENT_WARNING,
+      'description' => $private_path
+        ? t('El directorio privado está configurado para almacenar soportes de pago fuera del webroot.')
+        : t('Configura $settings["file_private_path"] = "../private"; en settings.php para almacenar soportes de pago.'),
+    ];
+  }
+  return $requirements;
+}
+
+/**
+ * Implements hook_install().
+ */
+function rtm_core_install(): void {
+  _rtm_core_ensure_base_modules();
+  _rtm_core_ensure_etapa2_setup();
+  _rtm_core_ensure_etapa1_setup();
+  _rtm_core_ensure_etapa3_setup();
+  _rtm_core_ensure_etapa4_setup();
+  _rtm_core_ensure_etapa5_setup();
+}
+
+/**
+ * Implements hook_schema().
+ *
+ * @phpstan-return array<string, array<string, mixed>>
+ */
+function rtm_core_schema(): array {
+  return [
+    'rtm_core_sequences' => [
+      'description' => 'Contadores secuenciales por tipo y año para consecutivos RTM/SOAT.',
+      'fields' => [
+        'prefix' => [
+          'type' => 'varchar',
+          'length' => 32,
+          'not null' => TRUE,
+        ],
+        'last_value' => [
+          'type' => 'int',
+          'unsigned' => TRUE,
+          'not null' => TRUE,
+          'default' => 0,
+        ],
+      ],
+      'primary key' => ['prefix'],
+    ],
+  ];
+}
+
+/**
+ * Habilita los submódulos contrib requeridos por la plataforma RTM.
+ */
+function rtm_core_update_11001(): void {
+  _rtm_core_ensure_base_modules();
+}
+
+/**
+ * Configura entidad rtm_cda, campo cda_id, roles CDA y registro privado.
+ */
+function rtm_core_update_11002(): void {
+  _rtm_core_ensure_etapa1_setup();
+}
+
+/**
+ * Crea tipos de solicitud, modos de pago, ajustes y permisos de Etapa 2.
+ */
+function rtm_core_update_11003(): void {
+  _rtm_core_ensure_etapa2_setup();
+  _rtm_core_ensure_roles();
+}
+
+/**
+ * Instala entidades tarifario, vocabulario vehicle_type y calculadores.
+ */
+function rtm_core_update_11004(): void {
+  _rtm_core_ensure_etapa3_setup();
+}
+
+/**
+ * Instala entidad service_request, campos por bundle y tabla de consecutivos.
+ */
+function rtm_core_update_11005(): void {
+  _rtm_core_ensure_etapa4_setup();
+}
+
+/**
+ * Instala entidades de pagos (payment, payment_item, payment_transaction).
+ */
+function rtm_core_update_11006(): void {
+  _rtm_core_ensure_etapa5_setup();
+}
+
+/**
+ * Instala módulos contrib de soporte si están disponibles y aún no habilitados.
+ */
+function _rtm_core_ensure_base_modules(): void {
+  $candidates = [
+    'charts_chartjs',
+    'config_split',
+    'betterlogin',
+    'login_redirect_per_role',
+    'honeypot',
+    'password_policy',
+    'tfa',
+    'flood_control',
+    'email_registration',
+  ];
+
+  $module_handler = \Drupal::moduleHandler();
+  $installer = \Drupal::service('module_installer');
+  $extension_list = \Drupal::service('extension.list.module');
+  $available = $extension_list->getAllAvailableInfo();
+
+  $to_install = [];
+  foreach ($candidates as $module) {
+    if (!$module_handler->moduleExists($module) && isset($available[$module])) {
+      $to_install[] = $module;
+    }
+  }
+
+  if (!empty($to_install)) {
+    $installer->install($to_install);
+  }
+}
+
+/**
+ * Configura entidad, campo base, roles y política de registro de Etapa 1.
+ */
+function _rtm_core_ensure_etapa1_setup(): void {
+  $entityTypeManager = \Drupal::entityTypeManager();
+  $entityTypeManager->clearCachedDefinitions();
+  $fieldManager = \Drupal::service('entity_field.manager');
+  $fieldManager->clearCachedFieldDefinitions();
+
+  $updateManager = \Drupal::entityDefinitionUpdateManager();
+  if ($updateManager->getEntityType('rtm_cda') === NULL) {
+    $rtmCdaDefinition = $entityTypeManager->getDefinition('rtm_cda');
+    $updateManager->installEntityType($rtmCdaDefinition);
+  }
+
+  if ($updateManager->getFieldStorageDefinition('cda_id', 'user') === NULL) {
+    $baseFields = $fieldManager->getBaseFieldDefinitions('user');
+    if (isset($baseFields['cda_id'])) {
+      $updateManager->installFieldStorageDefinition(
+        'cda_id',
+        'user',
+        'rtm_core',
+        $baseFields['cda_id']->getFieldStorageDefinition(),
+      );
+    }
+  }
+
+  _rtm_core_ensure_roles();
+  _rtm_core_ensure_org_register_form_mode();
+
+  \Drupal::configFactory()
+    ->getEditable('user.settings')
+    ->set('register', UserInterface::REGISTER_ADMINISTRATORS_ONLY)
+    ->save(TRUE);
+}
+
+/**
+ * Crea o actualiza de forma idempotente los roles base de RTM.
+ */
+function _rtm_core_ensure_roles(): void {
+  $roles = [
+    'distribuidor' => [
+      'label' => 'Distribuidor',
+      'weight' => 2,
+      'permissions' => [
+        'access rtm dashboard',
+        'access rtm reports',
+        'administer rtm_cda',
+        'cancel service_request',
+        'create service_request rtm',
+        'create service_request soat',
+        'pay service_request',
+        'register manual payment',
+        'update service_request progress',
+        'use payment mode sin_metodo',
+        'view any payment',
+        'view any service_request',
+        'view own payment',
+        'view own service_request',
+        'void payment',
+      ],
+    ],
+    'cda_admin' => [
+      'label' => 'Administrador de organización CDA',
+      'weight' => 3,
+      'permissions' => [
+        'access rtm dashboard',
+        'access rtm reports',
+        'create service_request rtm',
+        'create service_request soat',
+        'manage own organization users',
+        'pay service_request',
+        'use payment mode prepago',
+        'view own payment',
+        'view own service_request',
+      ],
+    ],
+    'cda_colaborador' => [
+      'label' => 'Colaborador de organización CDA',
+      'weight' => 4,
+      'permissions' => [
+        'access rtm dashboard',
+        'access rtm reports',
+        'create service_request rtm',
+        'create service_request soat',
+        'pay service_request',
+        'use payment mode prepago',
+        'view own payment',
+        'view own service_request',
+      ],
+    ],
+  ];
+
+  $availablePermissions = array_keys(\Drupal::service('user.permissions')->getPermissions());
+
+  foreach ($roles as $roleId => $definition) {
+    $role = Role::load($roleId);
+    if (!$role instanceof Role) {
+      $role = Role::create([
+        'id' => $roleId,
+        'label' => $definition['label'],
+        'weight' => $definition['weight'],
+      ]);
+    }
+    foreach ($definition['permissions'] as $permission) {
+      if (in_array($permission, $availablePermissions, TRUE)) {
+        $role->grantPermission($permission);
+      }
+    }
+    $role->save();
+  }
+}
+
+/**
+ * Instala modos de pago, tipos de solicitud y ajustes globales RTM.
+ */
+function _rtm_core_ensure_etapa2_setup(): void {
+  $entityTypeManager = \Drupal::entityTypeManager();
+  $entityTypeManager->clearCachedDefinitions();
+
+  $paymentModeStorage = $entityTypeManager->getStorage('payment_mode');
+  $paymentModes = [
+    'prepago' => [
+      'label' => 'Prepago',
+      'online_charge' => TRUE,
+      'due_days' => 0,
+      'allows_batch' => FALSE,
+      'weight' => 0,
+    ],
+    'pago_7_dias' => [
+      'label' => 'Pago a 7 días',
+      'online_charge' => TRUE,
+      'due_days' => 7,
+      'allows_batch' => TRUE,
+      'weight' => 1,
+    ],
+    'sin_metodo' => [
+      'label' => 'Sin método de pago',
+      'online_charge' => FALSE,
+      'due_days' => 0,
+      'allows_batch' => TRUE,
+      'weight' => 2,
+    ],
+  ];
+
+  foreach ($paymentModes as $id => $values) {
+    if ($paymentModeStorage->load($id) === NULL) {
+      $paymentModeStorage->create(['id' => $id, 'status' => TRUE] + $values)->save();
+    }
+  }
+
+  $requestTypeStorage = $entityTypeManager->getStorage('service_request_type');
+  $requestTypes = [
+    'rtm' => [
+      'label' => 'Revisión Técnico-Mecánica (RTM)',
+      'allowed_payment_modes' => ['prepago', 'pago_7_dias', 'sin_metodo'],
+      'rate_calculator' => 'vehicle_type_table',
+    ],
+    'soat' => [
+      'label' => 'SOAT',
+      'allowed_payment_modes' => ['prepago', 'pago_7_dias', 'sin_metodo'],
+      'rate_calculator' => 'soat_table',
+    ],
+  ];
+
+  foreach ($requestTypes as $id => $values) {
+    if ($requestTypeStorage->load($id) === NULL) {
+      $requestTypeStorage->create(['id' => $id, 'status' => TRUE] + $values)->save();
+    }
+  }
+
+  $settings = \Drupal::configFactory()->getEditable('rtm_core.settings');
+  $changed = FALSE;
+  foreach ([
+    'credit_due_days' => 7,
+    'block_on_overdue' => TRUE,
+    'payment_link_ttl_minutes' => 60,
+  ] as $key => $default) {
+    if ($settings->get($key) === NULL) {
+      $settings->set($key, $default);
+      $changed = TRUE;
+    }
+  }
+  if ($changed) {
+    $settings->save(TRUE);
+  }
+}
+
+/**
+ * Asegura el form mode user.org_register para alta restringida en CDA.
+ */
+function _rtm_core_ensure_org_register_form_mode(): void {
+  if (EntityFormMode::load('user.org_register') !== NULL) {
+    return;
+  }
+  EntityFormMode::create([
+    'id' => 'user.org_register',
+    'label' => 'Registro de usuario de organización',
+    'description' => 'Formulario restringido para que un administrador de CDA cree o edite usuarios de su organización.',
+    'targetEntityType' => 'user',
+    'cache' => TRUE,
+  ])->save();
+}
+
+/**
+ * Instala entidades service_rate/soat_rate y vocabulario vehicle_type.
+ */
+function _rtm_core_ensure_etapa3_setup(): void {
+  $entityTypeManager = \Drupal::entityTypeManager();
+  $entityTypeManager->clearCachedDefinitions();
+  $updateManager = \Drupal::entityDefinitionUpdateManager();
+
+  foreach (['service_rate', 'soat_rate'] as $entityTypeId) {
+    if ($updateManager->getEntityType($entityTypeId) === NULL) {
+      $definition = $entityTypeManager->getDefinition($entityTypeId);
+      $updateManager->installEntityType($definition);
+    }
+  }
+
+  _rtm_core_ensure_vehicle_type_vocabulary();
+
+  $requestTypeStorage = $entityTypeManager->getStorage('service_request_type');
+  foreach (['rtm' => 'vehicle_type_table', 'soat' => 'soat_table'] as $typeId => $calculatorId) {
+    $requestType = $requestTypeStorage->load($typeId);
+    if ($requestType instanceof ServiceRequestTypeInterface && $requestType->getRateCalculator() !== $calculatorId) {
+      $requestType->setRateCalculator($calculatorId)->save();
+    }
+  }
+}
+
+/**
+ * Asegura la taxonomía vehicle_type y sus campos code y applies_to.
+ */
+function _rtm_core_ensure_vehicle_type_vocabulary(): void {
+  if (Vocabulary::load('vehicle_type') === NULL) {
+    Vocabulary::create([
+      'vid' => 'vehicle_type',
+      'name' => 'Tipos de vehículo RTM',
+      'description' => 'Catálogo normalizado de tipos de vehículo para el tarifario RTM/SOAT.',
+      'weight' => 0,
+    ])->save();
+  }
+
+  if (FieldStorageConfig::loadByName('taxonomy_term', 'code') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'code',
+      'entity_type' => 'taxonomy_term',
+      'type' => 'string',
+      'settings' => ['max_length' => 64],
+      'cardinality' => 1,
+    ])->save();
+  }
+
+  if (FieldStorageConfig::loadByName('taxonomy_term', 'applies_to') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'applies_to',
+      'entity_type' => 'taxonomy_term',
+      'type' => 'list_string',
+      'settings' => [
+        'allowed_values' => [
+          'rtm' => 'RTM',
+          'soat' => 'SOAT',
+          'ambos' => 'Ambos',
+        ],
+      ],
+      'cardinality' => 1,
+    ])->save();
+  }
+
+  if (FieldConfig::loadByName('taxonomy_term', 'vehicle_type', 'code') === NULL) {
+    FieldConfig::create([
+      'field_name' => 'code',
+      'entity_type' => 'taxonomy_term',
+      'bundle' => 'vehicle_type',
+      'label' => 'Código',
+      'required' => TRUE,
+    ])->save();
+  }
+
+  if (FieldConfig::loadByName('taxonomy_term', 'vehicle_type', 'applies_to') === NULL) {
+    FieldConfig::create([
+      'field_name' => 'applies_to',
+      'entity_type' => 'taxonomy_term',
+      'bundle' => 'vehicle_type',
+      'label' => 'Aplica a',
+      'required' => TRUE,
+      'default_value' => [['value' => 'ambos']],
+    ])->save();
+  }
+}
+
+/**
+ * Instala entidad service_request, secuencia y campos por bundle rtm/soat.
+ */
+function _rtm_core_ensure_etapa4_setup(): void {
+  $entityTypeManager = \Drupal::entityTypeManager();
+  $entityTypeManager->clearCachedDefinitions();
+  $updateManager = \Drupal::entityDefinitionUpdateManager();
+
+  $dbSchema = \Drupal::database()->schema();
+  if (!$dbSchema->tableExists('rtm_core_sequences')) {
+    $schema = rtm_core_schema();
+    $dbSchema->createTable('rtm_core_sequences', $schema['rtm_core_sequences']);
+  }
+
+  $requestTypeDef = $entityTypeManager->getDefinition('service_request_type');
+  if ($updateManager->getEntityType('service_request_type') !== NULL) {
+    $updateManager->updateEntityType($requestTypeDef);
+  }
+
+  if ($updateManager->getEntityType('service_request') === NULL) {
+    $updateManager->installEntityType($entityTypeManager->getDefinition('service_request'));
+  }
+
+  _rtm_core_ensure_service_request_fields();
+}
+
+/**
+ * Asegura los campos configurables de los bundles rtm y soat.
+ */
+function _rtm_core_ensure_service_request_fields(): void {
+  $storages = [
+    'scheduled_date' => ['type' => 'datetime', 'settings' => ['datetime_type' => 'date']],
+    'policy_start_date' => ['type' => 'datetime', 'settings' => ['datetime_type' => 'date']],
+    'vehicle_use' => [
+      'type' => 'list_string',
+      'settings' => ['allowed_values' => SoatRateInterface::SERVICE_TYPES],
+    ],
+    'soat_category' => [
+      'type' => 'list_string',
+      'settings' => ['allowed_values' => SoatRateInterface::CATEGORIES],
+    ],
+    'vehicle_cc' => ['type' => 'integer', 'settings' => ['unsigned' => TRUE]],
+    'vehicle_model_year' => ['type' => 'integer', 'settings' => ['unsigned' => TRUE]],
+    'passenger_capacity' => ['type' => 'integer', 'settings' => ['unsigned' => TRUE]],
+    'tonnage' => ['type' => 'decimal', 'settings' => ['precision' => 6, 'scale' => 2]],
+  ];
+
+  foreach ($storages as $name => $def) {
+    if (FieldStorageConfig::loadByName('service_request', $name) === NULL) {
+      FieldStorageConfig::create([
+        'field_name' => $name,
+        'entity_type' => 'service_request',
+        'type' => $def['type'],
+        'settings' => $def['settings'],
+        'cardinality' => 1,
+      ])->save();
+    }
+  }
+
+  $bundleFields = [
+    ['rtm', 'scheduled_date', 'Fecha programada RTM', TRUE, []],
+    ['soat', 'policy_start_date', 'Inicio de vigencia de la póliza', TRUE, []],
+    ['soat', 'vehicle_use', 'Servicio / uso del vehículo', TRUE, [['value' => 'particular']]],
+    ['soat', 'soat_category', 'Categoría SOAT', TRUE, []],
+    ['soat', 'vehicle_cc', 'Cilindraje (c.c.)', FALSE, []],
+    ['soat', 'vehicle_model_year', 'Año del modelo', TRUE, []],
+    ['soat', 'passenger_capacity', 'Capacidad de pasajeros', FALSE, []],
+    ['soat', 'tonnage', 'Capacidad de carga (toneladas)', FALSE, []],
+  ];
+
+  foreach ($bundleFields as [$bundle, $name, $label, $required, $default]) {
+    if (FieldConfig::loadByName('service_request', $bundle, $name) === NULL) {
+      FieldConfig::create([
+        'field_name' => $name,
+        'entity_type' => 'service_request',
+        'bundle' => $bundle,
+        'label' => $label,
+        'required' => $required,
+        'default_value' => $default,
+      ])->save();
+    }
+  }
+}
+
+/**
+ * Instala entidades de pagos y configura motor PDF dompdf de Entity Print.
+ */
+function _rtm_core_ensure_etapa5_setup(): void {
+  $entityTypeManager = \Drupal::entityTypeManager();
+  $entityTypeManager->clearCachedDefinitions();
+  $updateManager = \Drupal::entityDefinitionUpdateManager();
+
+  foreach (['payment', 'payment_item', 'payment_transaction'] as $entityTypeId) {
+    if ($updateManager->getEntityType($entityTypeId) === NULL) {
+      $updateManager->installEntityType($entityTypeManager->getDefinition($entityTypeId));
+    }
+  }
+
+  $settings = \Drupal::configFactory()->getEditable('rtm_core.settings');
+  if ($settings->get('active_gateway') === NULL) {
+    $settings->set('active_gateway', 'fake')->save(TRUE);
+  }
+
+  if (\Drupal::moduleHandler()->moduleExists('entity_print')) {
+    \Drupal::configFactory()
+      ->getEditable('entity_print.settings')
+      ->set('print_engines.pdf_engine', 'dompdf')
+      ->save(TRUE);
+  }
+}

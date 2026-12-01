@@ -1,0 +1,2 @@
+code,category,service_type,cc_min,cc_max,age_min,age_max,passengers_min,passengers_max,tons_min,tons_max,premium,adres_contribution,runt_fee,total,special_rate,valid_from,valid_to
+100,ciclomotor,particular,0,50,0,,0,,0,,80000.00,41600.00,2100.00,999999.00,1,2026-01-01,2026-12-31

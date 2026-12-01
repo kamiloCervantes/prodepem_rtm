@@ -1,0 +1,12 @@
+services:
+  rtm_core.cda.commands:
+    class: \Drupal\rtm_core\Commands\RtmCdaCommands
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: drush.command }
+
+  rtm_core.rate.commands:
+    class: \Drupal\rtm_core\Commands\RtmRateCommands
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: drush.command }

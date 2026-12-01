@@ -1,0 +1,22 @@
+langcode: es
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.applies_to
+    - taxonomy.vocabulary.vehicle_type
+  module:
+    - options
+id: taxonomy_term.vehicle_type.applies_to
+field_name: applies_to
+entity_type: taxonomy_term
+bundle: vehicle_type
+label: 'Aplica a'
+description: 'Servicios en los que se muestra este tipo de vehículo.'
+required: true
+translatable: false
+default_value:
+  -
+    value: ambos
+default_value_callback: ''
+settings: {  }
+field_type: list_string

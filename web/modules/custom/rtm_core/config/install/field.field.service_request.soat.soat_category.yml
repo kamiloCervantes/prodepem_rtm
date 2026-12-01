@@ -1,0 +1,20 @@
+langcode: es
+status: true
+dependencies:
+  config:
+    - field.storage.service_request.soat_category
+    - rtm_core.service_request_type.soat
+  module:
+    - options
+id: service_request.soat.soat_category
+field_name: soat_category
+entity_type: service_request
+bundle: soat
+label: 'Categoría SOAT'
+description: ''
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string
