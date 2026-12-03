@@ -115,9 +115,10 @@ final class RefacilClient {
    * @return array{http_code: int, body: array<string, mixed>}
    *   HTTP code and decoded JSON response.
    */
-  public function registerUserWebhook(string $webhookUrl): array {
+  public function registerUserWebhook(string $webhookUrl, int $webhookTypeId = 1): array {
     return $this->requestWithAuth('POST', '/user-webhooks', [
       'url' => $webhookUrl,
+      'webhookTypeId' => $webhookTypeId,
     ]);
   }
 

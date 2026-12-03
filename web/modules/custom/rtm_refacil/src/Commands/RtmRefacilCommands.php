@@ -34,13 +34,15 @@ final class RtmRefacilCommands extends DrushCommands {
    */
   #[CLI\Command(name: 'rtm-refacil:register-webhook', aliases: ['rtm-rw'])]
   #[CLI\Option(name: 'url', description: 'URL absoluta del webhook (por defecto usa la ruta rtm_refacil.webhook).')]
-  #[CLI\Usage(name: 'drush rtm-refacil:register-webhook --url=https://ejemplo.com/api/refacil/webhook', description: 'Registra el webhook de respaldo en Refácil.')]
-  public function registerWebhook(array $options = ['url' => NULL]): int {
+  #[CLI\Option(name: 'type', description: 'ID numérico del tipo de webhook (webhookTypeId, por defecto 1).')]
+  #[CLI\Usage(name: 'drush rtm-refacil:register-webhook --url=https://ejemplo.com/api/refacil/webhook --type=1', description: 'Registra el webhook de respaldo en Refácil.')]
+  public function registerWebhook(array $options = ['url' => NULL, 'type' => 1]): int {
     $webhookUrl = is_string($options['url'] ?? NULL) && trim($options['url']) !== ''
       ? trim($options['url'])
       : Url::fromRoute('rtm_refacil.webhook', [], ['absolute' => TRUE])->toString();
+    $webhookTypeId = (int) ($options['type'] ?? 1);
 
-    $response = $this->refacilClient->registerUserWebhook($webhookUrl);
+    $response = $this->refacilClient->registerUserWebhook($webhookUrl, $webhookTypeId);
     $this->logger()?->success(dt('Webhook registrado en Refácil (@url) con código HTTP @code.', [
       '@url' => $webhookUrl,
       '@code' => $response['http_code'],
