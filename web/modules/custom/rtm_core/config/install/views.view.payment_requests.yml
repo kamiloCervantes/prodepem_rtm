@@ -1,0 +1,60 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - rtm_core
+    - user
+id: payment_requests
+label: 'Solicitudes del pago'
+module: rtm_core
+description: 'Bloque con las solicitudes asociadas a un pago vía payment_item.'
+tag: ''
+base_table: payment_item
+base_field: id
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    position: 0
+    display_options:
+      title: 'Solicitudes asociadas'
+      fields:
+        service_request_id:
+          id: service_request_id
+          table: payment_item
+          field: service_request_id
+          entity_type: payment_item
+          entity_field: service_request_id
+          plugin_id: field
+          label: Solicitud
+        amount:
+          id: amount
+          table: payment_item
+          field: amount
+          entity_type: payment_item
+          entity_field: amount
+          plugin_id: field
+          label: Valor
+      arguments:
+        payment_id:
+          id: payment_id
+          table: payment_item
+          field: payment_id
+          entity_type: payment_item
+          entity_field: payment_id
+          plugin_id: entity_target_id
+          default_action: empty
+      access:
+        type: perm
+        options:
+          perm: 'view own service_request'
+      style:
+        type: table
+      row:
+        type: fields
+  block_1:
+    id: block_1
+    display_title: Bloque
+    display_plugin: block
+    position: 1

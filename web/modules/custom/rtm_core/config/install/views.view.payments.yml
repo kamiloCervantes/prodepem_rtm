@@ -1,0 +1,291 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - better_exposed_filters
+    - rtm_core
+    - user
+    - views_data_export
+id: payments
+label: 'Pagos RTM/SOAT'
+module: rtm_core
+description: 'Listado principal de pagos con filtros y exportación CSV/XLSX.'
+tag: ''
+base_table: payment
+base_field: id
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    position: 0
+    display_options:
+      title: Pagos
+      fields:
+        payment_number:
+          id: payment_number
+          table: payment
+          field: payment_number
+          entity_type: payment
+          entity_field: payment_number
+          plugin_id: field
+          label: 'N.º pago'
+          settings:
+            link_to_entity: true
+        channel:
+          id: channel
+          table: payment
+          field: channel
+          entity_type: payment
+          entity_field: channel
+          plugin_id: field
+          label: Canal
+        cda_id:
+          id: cda_id
+          table: payment
+          field: cda_id
+          entity_type: payment
+          entity_field: cda_id
+          plugin_id: field
+          label: CDA
+        total_amount:
+          id: total_amount
+          table: payment
+          field: total_amount
+          entity_type: payment
+          entity_field: total_amount
+          plugin_id: field
+          label: 'Valor total'
+        gateway_cost:
+          id: gateway_cost
+          table: payment
+          field: gateway_cost
+          entity_type: payment
+          entity_field: gateway_cost
+          plugin_id: field
+          label: 'Costo pasarela'
+        net_amount:
+          id: net_amount
+          table: payment
+          field: net_amount
+          entity_type: payment
+          entity_field: net_amount
+          plugin_id: field
+          label: 'Neto recibido'
+        status_badge:
+          id: status_badge
+          table: payment
+          field: status_badge
+          plugin_id: rtm_status_badge
+          label: Estado
+        gateway_reference:
+          id: gateway_reference
+          table: payment
+          field: gateway_reference
+          entity_type: payment
+          entity_field: gateway_reference
+          plugin_id: field
+          label: 'Referencia interna'
+        gateway_transaction_id:
+          id: gateway_transaction_id
+          table: payment
+          field: gateway_transaction_id
+          entity_type: payment
+          entity_field: gateway_transaction_id
+          plugin_id: field
+          label: 'ID Refácil'
+        paid_at:
+          id: paid_at
+          table: payment
+          field: paid_at
+          entity_type: payment
+          entity_field: paid_at
+          plugin_id: field
+          label: 'Fecha de pago'
+        associated_requests:
+          id: associated_requests
+          table: payment
+          field: associated_requests
+          plugin_id: rtm_associated_requests
+          label: 'Solicitudes asociadas'
+        rtm_operations:
+          id: rtm_operations
+          table: payment
+          field: rtm_operations
+          plugin_id: rtm_payment_operations
+          label: Acciones
+      pager:
+        type: full
+        options:
+          items_per_page: 50
+          offset: 0
+          id: 0
+      exposed_form:
+        type: bef
+        options:
+          submit_button: Filtrar
+          reset_button: true
+          reset_button_label: Limpiar
+      access:
+        type: perm
+        options:
+          perm: 'view own payment'
+      sorts:
+        created:
+          id: created
+          table: payment
+          field: created
+          entity_type: payment
+          entity_field: created
+          plugin_id: date
+          order: DESC
+      filters:
+        paid_at:
+          id: paid_at
+          table: payment
+          field: paid_at
+          entity_type: payment
+          entity_field: paid_at
+          plugin_id: datetime
+          operator: between
+          exposed: true
+          expose:
+            operator_id: paid_at_op
+            label: 'Rango fecha de pago'
+            identifier: paid_at
+        status:
+          id: status
+          table: payment
+          field: status
+          entity_type: payment
+          entity_field: status
+          plugin_id: list_field
+          exposed: true
+          expose:
+            operator_id: status_op
+            label: Estado
+            identifier: status
+            multiple: true
+        channel:
+          id: channel
+          table: payment
+          field: channel
+          entity_type: payment
+          entity_field: channel
+          plugin_id: list_field
+          exposed: true
+          expose:
+            operator_id: channel_op
+            label: Canal
+            identifier: channel
+        payment_number:
+          id: payment_number
+          table: payment
+          field: payment_number
+          entity_type: payment
+          entity_field: payment_number
+          plugin_id: string
+          operator: contains
+          exposed: true
+          expose:
+            operator_id: payment_number_op
+            label: 'N.º pago'
+            identifier: payment_number
+        gateway_reference:
+          id: gateway_reference
+          table: payment
+          field: gateway_reference
+          entity_type: payment
+          entity_field: gateway_reference
+          plugin_id: string
+          operator: contains
+          exposed: true
+          expose:
+            operator_id: gateway_reference_op
+            label: 'Referencia Refácil'
+            identifier: gateway_reference
+        request_number_filter:
+          id: request_number_filter
+          table: payment
+          field: request_number_filter
+          plugin_id: rtm_payment_request_number
+          exposed: true
+          expose:
+            operator_id: request_number_filter_op
+            label: 'N.º solicitud'
+            identifier: request_number
+        vehicle_plate_filter:
+          id: vehicle_plate_filter
+          table: payment
+          field: vehicle_plate_filter
+          plugin_id: rtm_payment_vehicle_plate
+          exposed: true
+          expose:
+            operator_id: vehicle_plate_filter_op
+            label: Placa
+            identifier: vehicle_plate
+        cda_id:
+          id: cda_id
+          table: payment
+          field: cda_id
+          entity_type: payment
+          entity_field: cda_id
+          plugin_id: numeric
+          operator: '='
+          exposed: true
+          expose:
+            operator_id: cda_id_op
+            label: 'CDA (ID)'
+            identifier: cda_id
+      query:
+        type: views_query
+        options:
+          query_tags:
+            - payment_access
+      style:
+        type: table
+      row:
+        type: fields
+  page_1:
+    id: page_1
+    display_title: Listado
+    display_plugin: page
+    position: 1
+    display_options:
+      path: pagos
+  data_export_1:
+    id: data_export_1
+    display_title: 'Exportar CSV'
+    display_plugin: data_export
+    position: 2
+    display_options:
+      path: pagos/exportar.csv
+      filename: pagos-rtm.csv
+      displays:
+        page_1: page_1
+      style:
+        type: data_export
+        options:
+          formats:
+            csv: csv
+      pager:
+        type: none
+      export_method: standard
+  data_export_2:
+    id: data_export_2
+    display_title: 'Exportar XLSX'
+    display_plugin: data_export
+    position: 3
+    display_options:
+      path: pagos/exportar.xlsx
+      filename: pagos-rtm.xlsx
+      displays:
+        page_1: page_1
+      style:
+        type: data_export
+        options:
+          formats:
+            xlsx: xlsx
+      pager:
+        type: none
+      export_method: standard

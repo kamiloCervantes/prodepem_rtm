@@ -47,3 +47,37 @@ services:
   rtm_core.payment_checkout:
     class: Drupal\rtm_core\Service\PaymentCheckoutService
     arguments: ['@rtm_core.payment_builder', '@rtm_core.payment_gateway_resolver', '@rtm_core.payment_state_manager']
+
+  rtm_core.request_maintenance:
+    class: Drupal\rtm_core\Service\ServiceRequestMaintenanceService
+    arguments:
+      - '@entity_type.manager'
+      - '@rtm_core.request_state_manager'
+      - '@event_dispatcher'
+      - '@state'
+      - '@datetime.time'
+      - '@logger.channel.rtm_core'
+
+  rtm_core.payment_reconciliation:
+    class: Drupal\rtm_core\Service\PaymentReconciliationService
+    arguments:
+      - '@entity_type.manager'
+      - '@rtm_core.payment_checkout'
+      - '@rtm_core.payment_state_manager'
+      - '@config.factory'
+      - '@datetime.time'
+      - '@logger.channel.rtm_core'
+
+  rtm_core.theme_negotiator:
+    class: Drupal\rtm_core\Theme\RtmThemeNegotiator
+    arguments: ['@theme_handler']
+    tags:
+      - { name: theme_negotiator, priority: 100 }
+
+  rtm_core.reporting:
+    class: Drupal\rtm_core\Service\RtmReportingService
+    arguments:
+      - '@database'
+      - '@entity_type.manager'
+      - '@rtm_core.credit_quota'
+      - '@datetime.time'

@@ -14,8 +14,8 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\rtm_core\PaymentAccessControlHandler;
 use Drupal\rtm_core\PaymentListBuilder;
 use Drupal\rtm_core\PaymentStorageSchema;
+use Drupal\rtm_core\PaymentViewsData;
 use Drupal\user\EntityOwnerTrait;
-use Drupal\views\EntityViewsData;
 
 /**
  * Defines the Payment content entity.
@@ -37,7 +37,7 @@ use Drupal\views\EntityViewsData;
     'access' => PaymentAccessControlHandler::class,
     'view_builder' => EntityViewBuilder::class,
     'list_builder' => PaymentListBuilder::class,
-    'views_data' => EntityViewsData::class,
+    'views_data' => PaymentViewsData::class,
   ],
   links: [
     'canonical' => '/pagos/{payment}',

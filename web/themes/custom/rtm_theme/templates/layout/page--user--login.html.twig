@@ -1,0 +1,34 @@
+<div class="rtm-auth-shell">
+  <section class="rtm-auth-brand" aria-label="Información institucional">
+    <div class="rtm-auth-brand-inner">
+      <div class="rtm-auth-logo">
+        {% if logo %}
+          <img src="{{ logo }}" alt="{{ site_name|default('PRODEPEM RTM & SOAT') }}" />
+        {% else %}
+          <span class="rtm-auth-badge-brand">PRODEPEM</span>
+        {% endif %}
+      </div>
+      <h1 class="rtm-auth-headline">{{ 'Gestión ágil de RTM y SOAT'|t }}</h1>
+      <p class="rtm-auth-copy">
+        {{ 'Plataforma para Centros de Diagnóstico Automotor y distribuidores autorizados. Solicita, gestiona y realiza pagos en línea de forma segura.'|t }}
+      </p>
+      <ul class="rtm-auth-highlights">
+        <li>{{ 'Solicitudes RTM y SOAT con tarifario vigente'|t }}</li>
+        <li>{{ 'Pagos individuales o por bloque con Refácil Pay'|t }}</li>
+        <li>{{ 'Seguimiento en tiempo real y comprobantes PDF'|t }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <main class="rtm-auth-panel" role="main">
+    <div class="rtm-auth-card">
+      <h2 class="rtm-auth-title">{{ 'Iniciar sesión'|t }}</h2>
+      {{ page.highlighted }}
+      {{ messages }}
+      {{ page.content }}
+      <div class="rtm-auth-links">
+        <a href="{{ path('user.pass') }}">{{ '¿Olvidó su contraseña?'|t }}</a>
+      </div>
+    </div>
+  </main>
+</div>

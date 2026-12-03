@@ -1,0 +1,98 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - rtm_core
+    - user
+id: rtm_cda_admin
+label: 'Organizaciones CDA'
+module: rtm_core
+description: 'Listado administrativo de organizaciones CDA.'
+tag: ''
+base_table: rtm_cda
+base_field: id
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    position: 0
+    display_options:
+      title: 'Organizaciones CDA'
+      fields:
+        name:
+          id: name
+          table: rtm_cda
+          field: name
+          entity_type: rtm_cda
+          entity_field: name
+          plugin_id: field
+          label: Nombre
+        nit:
+          id: nit
+          table: rtm_cda
+          field: nit
+          entity_type: rtm_cda
+          entity_field: nit
+          plugin_id: field
+          label: NIT
+        city:
+          id: city
+          table: rtm_cda
+          field: city
+          entity_type: rtm_cda
+          entity_field: city
+          plugin_id: field
+          label: Ciudad
+        max_users:
+          id: max_users
+          table: rtm_cda
+          field: max_users
+          entity_type: rtm_cda
+          entity_field: max_users
+          plugin_id: field
+          label: 'Máx. usuarios'
+        credit_limit:
+          id: credit_limit
+          table: rtm_cda
+          field: credit_limit
+          entity_type: rtm_cda
+          entity_field: credit_limit
+          plugin_id: field
+          label: 'Cupo 7 días'
+        status:
+          id: status
+          table: rtm_cda
+          field: status
+          entity_type: rtm_cda
+          entity_field: status
+          plugin_id: field
+          label: Activo
+      pager:
+        type: full
+        options:
+          items_per_page: 50
+      access:
+        type: perm
+        options:
+          perm: 'administer rtm_cda'
+      sorts:
+        name:
+          id: name
+          table: rtm_cda
+          field: name
+          entity_type: rtm_cda
+          entity_field: name
+          plugin_id: standard
+          order: ASC
+      style:
+        type: table
+      row:
+        type: fields
+  page_1:
+    id: page_1
+    display_title: Página
+    display_plugin: page
+    position: 1
+    display_options:
+      path: admin/rtm/cda/listado

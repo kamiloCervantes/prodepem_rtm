@@ -1,0 +1,34 @@
+login:
+  administrator:
+    redirect_url: '/admin/content'
+    allow_destination: true
+    weight: -10
+  distribuidor:
+    redirect_url: '/panel'
+    allow_destination: true
+    weight: -5
+  cda_admin:
+    redirect_url: '/panel'
+    allow_destination: true
+    weight: 0
+  cda_colaborador:
+    redirect_url: '/panel'
+    allow_destination: true
+    weight: 5
+logout:
+  administrator:
+    redirect_url: '/user/login'
+    allow_destination: true
+    weight: -10
+  distribuidor:
+    redirect_url: '/user/login'
+    allow_destination: true
+    weight: -5
+  cda_admin:
+    redirect_url: '/user/login'
+    allow_destination: true
+    weight: 0
+  cda_colaborador:
+    redirect_url: '/user/login'
+    allow_destination: true
+    weight: 5

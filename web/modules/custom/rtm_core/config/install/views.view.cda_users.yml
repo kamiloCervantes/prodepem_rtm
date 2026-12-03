@@ -1,0 +1,68 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - rtm_core
+    - user
+id: cda_users
+label: 'Usuarios de organización CDA'
+module: rtm_core
+description: 'Listado de usuarios filtrados por cda_id.'
+tag: ''
+base_table: users_field_data
+base_field: uid
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    position: 0
+    display_options:
+      title: 'Usuarios de la organización'
+      fields:
+        name:
+          id: name
+          table: users_field_data
+          field: name
+          entity_type: user
+          entity_field: name
+          plugin_id: field
+          label: Usuario
+        mail:
+          id: mail
+          table: users_field_data
+          field: mail
+          entity_type: user
+          entity_field: mail
+          plugin_id: field
+          label: Correo
+        status:
+          id: status
+          table: users_field_data
+          field: status
+          entity_type: user
+          entity_field: status
+          plugin_id: field
+          label: Estado
+      arguments:
+        cda_id:
+          id: cda_id
+          table: users_field_data
+          field: cda_id
+          entity_type: user
+          entity_field: cda_id
+          plugin_id: entity_target_id
+          default_action: empty
+      access:
+        type: perm
+        options:
+          perm: 'manage own organization users'
+      style:
+        type: table
+      row:
+        type: fields
+  block_1:
+    id: block_1
+    display_title: Bloque
+    display_plugin: block
+    position: 1

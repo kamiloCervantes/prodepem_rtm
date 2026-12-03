@@ -1,0 +1,7 @@
+langcode: es
+status: true
+dependencies: {  }
+id: rtm-main
+label: 'Navegación RTM'
+description: 'Menú principal de la plataforma PRODEPEM RTM y SOAT.'
+locked: false

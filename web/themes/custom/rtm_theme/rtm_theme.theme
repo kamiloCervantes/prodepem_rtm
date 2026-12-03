@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * @file
+ * Theme hooks for RTM Theme.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Menu\MenuTreeParameters;
+
+/**
+ * Implements hook_preprocess_page().
+ *
+ * @phpstan-param array<string, mixed> $variables
+ */
+function rtm_theme_preprocess_page(array &$variables): void {
+  $menuTree = \Drupal::menuTree();
+  $parameters = new MenuTreeParameters();
+  $parameters->onlyEnabledLinks();
+  $tree = $menuTree->load('rtm-main', $parameters);
+
+  $manipulators = [
+    ['callable' => 'menu.default_tree_manipulators:checkAccess'],
+    ['callable' => 'menu.default_tree_manipulators:generateIndexAndSort'],
+  ];
+  $tree = $menuTree->transform($tree, $manipulators);
+  $variables['rtm_main_menu'] = $menuTree->build($tree);
+}

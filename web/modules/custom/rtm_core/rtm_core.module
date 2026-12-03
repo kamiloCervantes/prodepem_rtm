@@ -20,6 +20,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\rtm_core\Form\OrganizationUserForm;
 use Drupal\user\UserInterface;
+use Drupal\views\ViewExecutable;
 
 /**
  * Implements hook_entity_base_field_info().
@@ -282,5 +283,165 @@ function _rtm_core_apply_cda_query_filter(
 
   if ($alias !== NULL) {
     $query->condition($alias . '.cda_id', $cdaId);
+  }
+}
+
+/**
+ * Implements hook_cron().
+ */
+function rtm_core_cron(): void {
+  $state = \Drupal::state();
+  $lock = \Drupal::lock();
+  $nowTs = \Drupal::time()->getRequestTime();
+  $bogotaToday = (new \DateTimeImmutable('@' . $nowTs))
+    ->setTimezone(new \DateTimeZone('America/Bogota'))
+    ->format('Y-m-d');
+
+  // 1. Diario (America/Bogota): vencimientos y recordatorios.
+  if ($state->get('rtm_core.cron.last_daily_date') !== $bogotaToday && $lock->acquire('rtm_core_cron_daily', 60.0)) {
+    try {
+      if ($state->get('rtm_core.cron.last_daily_date') !== $bogotaToday) {
+        /** @var \Drupal\rtm_core\Service\ServiceRequestMaintenanceService $maintenance */
+        $maintenance = \Drupal::service('rtm_core.request_maintenance');
+        $maintenance->processOverdueAndReminders();
+        $state->set('rtm_core.cron.last_daily_date', $bogotaToday);
+      }
+    }
+    finally {
+      $lock->release('rtm_core_cron_daily');
+    }
+  }
+
+  // 2. Cada 15 minutos: conciliación de pagos en_proceso (>30m) y expiración.
+  $lastReconcile = (int) $state->get('rtm_core.cron.last_reconcile_ts', 0);
+  if (($nowTs - $lastReconcile) >= 900 && $lock->acquire('rtm_core_cron_reconcile', 60.0)) {
+    try {
+      $lastReconcile = (int) $state->get('rtm_core.cron.last_reconcile_ts', 0);
+      if (($nowTs - $lastReconcile) >= 900) {
+        /** @var \Drupal\rtm_core\Service\PaymentReconciliationService $reconciliation */
+        $reconciliation = \Drupal::service('rtm_core.payment_reconciliation');
+        $reconciliation->reconcileAndExpire();
+        $state->set('rtm_core.cron.last_reconcile_ts', $nowTs);
+      }
+    }
+    finally {
+      $lock->release('rtm_core_cron_reconcile');
+    }
+  }
+}
+
+/**
+ * Implements hook_views_pre_build().
+ */
+function rtm_core_views_pre_build(ViewExecutable $view): void {
+  $account = \Drupal::currentUser();
+  $viewId = $view->id();
+
+  if ($viewId === 'service_requests' && !$account->hasPermission('view any service_request')) {
+    foreach (['cda_id', 'uid'] as $restricted) {
+      $view->removeHandler($view->current_display, 'field', $restricted);
+      $view->removeHandler($view->current_display, 'filter', $restricted);
+    }
+  }
+
+  if ($viewId === 'payments' && !$account->hasPermission('view any payment')) {
+    foreach (['cda_id', 'gateway_cost', 'net_amount'] as $restricted) {
+      $view->removeHandler($view->current_display, 'field', $restricted);
+      $view->removeHandler($view->current_display, 'filter', $restricted);
+    }
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_login_form.
+ *
+ * @phpstan-param array<mixed> $form
+ */
+function rtm_core_form_user_login_form_alter(array &$form, FormStateInterface $form_state): void {
+  if (isset($form['name']) && is_array($form['name'])) {
+    $form['name']['#title'] = t('Correo o usuario');
+    $form['name']['#description'] = '';
+  }
+  if (isset($form['pass']) && is_array($form['pass'])) {
+    $form['pass']['#title'] = t('Contraseña');
+    $form['pass']['#description'] = '';
+  }
+  if (isset($form['actions']['submit']) && is_array($form['actions']['submit'])) {
+    $form['actions']['submit']['#value'] = t('Iniciar sesión');
+  }
+
+  $validate = is_array($form['#validate'] ?? NULL) ? $form['#validate'] : [];
+  array_unshift($validate, 'rtm_core_user_login_email_validate');
+  $validate[] = 'rtm_core_user_login_generic_error_validate';
+  $form['#validate'] = $validate;
+
+  // Tras 3 intentos fallidos por IP, activar protección honeypot.
+  if (!\Drupal::flood()->isAllowed('user.failed_login_ip', 3, 3600)) {
+    if (\Drupal::moduleHandler()->moduleExists('honeypot') && \Drupal::hasService('honeypot')) {
+      \Drupal::service('honeypot')->addFormProtection($form, $form_state, ['honeypot']);
+    }
+    else {
+      $form['rtm_hp_contact'] = [
+        '#type' => 'textfield',
+        '#title' => t('Dejar vacío'),
+        '#default_value' => '',
+        '#attributes' => [
+          'autocomplete' => 'off',
+          'tabindex' => '-1',
+          'style' => 'position:absolute;left:-9999px;',
+          'aria-hidden' => 'true',
+        ],
+      ];
+    }
+  }
+}
+
+/**
+ * Resolves email input into Drupal username before authentication.
+ *
+ * @phpstan-param array<string, mixed> $form
+ */
+function rtm_core_user_login_email_validate(array &$form, FormStateInterface $form_state): void {
+  $hp = trim((string) $form_state->getValue('rtm_hp_contact', ''));
+  if ($hp !== '') {
+    $form_state->setErrorByName('name', (string) t('Solicitud rechazada por verificación de seguridad.'));
+    return;
+  }
+
+  $identifier = trim((string) $form_state->getValue('name', ''));
+  if ($identifier !== '' && filter_var($identifier, FILTER_VALIDATE_EMAIL) !== FALSE) {
+    $users = \Drupal::entityTypeManager()->getStorage('user')->loadByProperties(['mail' => $identifier]);
+    $user = $users !== [] ? reset($users) : NULL;
+    if ($user instanceof UserInterface) {
+      $form_state->setValue('name', $user->getAccountName());
+    }
+  }
+}
+
+/**
+ * Normalizes login errors to generic Spanish messages without user enumeration.
+ *
+ * @phpstan-param array<string, mixed> $form
+ */
+function rtm_core_user_login_generic_error_validate(array &$form, FormStateInterface $form_state): void {
+  $errors = $form_state->getErrors();
+  if ($errors === []) {
+    return;
+  }
+
+  foreach ($errors as $key => $message) {
+    $text = (string) $message;
+    if (str_contains($text, 'unrecognized username') || str_contains($text, 'nombre de usuario o contraseña')) {
+      $form_state->clearErrors();
+      foreach ($errors as $k => $msg) {
+        if ($k === $key) {
+          $form_state->setErrorByName('name', (string) t('Correo/usuario o contraseña incorrectos. Verifica tus datos e inténtalo de nuevo.'));
+        }
+        else {
+          $form_state->setErrorByName($k, (string) $msg);
+        }
+      }
+      break;
+    }
   }
 }

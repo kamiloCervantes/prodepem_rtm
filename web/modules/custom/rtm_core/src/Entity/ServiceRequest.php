@@ -16,8 +16,8 @@ use Drupal\rtm_core\Field\BalanceFieldItemList;
 use Drupal\rtm_core\ServiceRequestAccessControlHandler;
 use Drupal\rtm_core\ServiceRequestListBuilder;
 use Drupal\rtm_core\ServiceRequestStorageSchema;
+use Drupal\rtm_core\ServiceRequestViewsData;
 use Drupal\user\EntityOwnerTrait;
-use Drupal\views\EntityViewsData;
 
 /**
  * Defines the revisionable Service Request content entity.
@@ -41,7 +41,7 @@ use Drupal\views\EntityViewsData;
     'access' => ServiceRequestAccessControlHandler::class,
     'view_builder' => EntityViewBuilder::class,
     'list_builder' => ServiceRequestListBuilder::class,
-    'views_data' => EntityViewsData::class,
+    'views_data' => ServiceRequestViewsData::class,
     'form' => [
       'delete' => ContentEntityDeleteForm::class,
     ],

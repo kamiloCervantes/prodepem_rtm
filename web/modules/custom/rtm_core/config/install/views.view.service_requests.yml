@@ -1,0 +1,397 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - better_exposed_filters
+    - rtm_core
+    - user
+    - views_bulk_operations
+    - views_data_export
+id: service_requests
+label: 'Solicitudes de servicio RTM/SOAT'
+module: rtm_core
+description: 'Listado principal de solicitudes de servicio con filtros, VBO y exportación CSV/XLSX.'
+tag: ''
+base_table: service_request
+base_field: id
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    position: 0
+    display_options:
+      title: 'Solicitudes de servicio'
+      fields:
+        views_bulk_operations_bulk_form:
+          id: views_bulk_operations_bulk_form
+          table: views
+          field: views_bulk_operations_bulk_form
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: views_bulk_operations_bulk_form
+          label: ''
+          exclude: false
+          batch: true
+          batch_size: 10
+          form_step: true
+          action_title: Acción
+          clear_on_exposed: true
+          selected_actions:
+            - action_id: rtm_core_pay_selected_requests
+              preconfiguration: {  }
+            - action_id: rtm_core_mark_in_progress
+              preconfiguration: {  }
+            - action_id: rtm_core_mark_finished
+              preconfiguration: {  }
+            - action_id: rtm_core_cancel_service_request
+              preconfiguration: {  }
+        request_number:
+          id: request_number
+          table: service_request
+          field: request_number
+          entity_type: service_request
+          entity_field: request_number
+          plugin_id: field
+          label: 'N.º solicitud'
+          settings:
+            link_to_entity: true
+        type:
+          id: type
+          table: service_request
+          field: type
+          entity_type: service_request
+          entity_field: type
+          plugin_id: field
+          label: Tipo
+        vehicle_plate:
+          id: vehicle_plate
+          table: service_request
+          field: vehicle_plate
+          entity_type: service_request
+          entity_field: vehicle_plate
+          plugin_id: field
+          label: Placa
+        holder_name:
+          id: holder_name
+          table: service_request
+          field: holder_name
+          entity_type: service_request
+          entity_field: holder_name
+          plugin_id: field
+          label: Titular
+        doc_number:
+          id: doc_number
+          table: service_request
+          field: doc_number
+          entity_type: service_request
+          entity_field: doc_number
+          plugin_id: field
+          label: Documento
+        cda_id:
+          id: cda_id
+          table: service_request
+          field: cda_id
+          entity_type: service_request
+          entity_field: cda_id
+          plugin_id: field
+          label: CDA
+        uid:
+          id: uid
+          table: service_request
+          field: uid
+          entity_type: service_request
+          entity_field: uid
+          plugin_id: field
+          label: 'Usuario creador'
+        payment_mode:
+          id: payment_mode
+          table: service_request
+          field: payment_mode
+          entity_type: service_request
+          entity_field: payment_mode
+          plugin_id: field
+          label: 'Modo de pago'
+        amount:
+          id: amount
+          table: service_request
+          field: amount
+          entity_type: service_request
+          entity_field: amount
+          plugin_id: field
+          label: Valor
+        paid_amount:
+          id: paid_amount
+          table: service_request
+          field: paid_amount
+          entity_type: service_request
+          entity_field: paid_amount
+          plugin_id: field
+          label: Pagado
+        balance:
+          id: balance
+          table: service_request
+          field: balance
+          plugin_id: rtm_service_request_balance
+          label: Saldo
+        status_badge:
+          id: status_badge
+          table: service_request
+          field: status_badge
+          plugin_id: rtm_status_badge
+          label: Estado
+        due_date:
+          id: due_date
+          table: service_request
+          field: due_date
+          entity_type: service_request
+          entity_field: due_date
+          plugin_id: field
+          label: 'Fecha límite'
+        associated_payments:
+          id: associated_payments
+          table: service_request
+          field: associated_payments
+          plugin_id: rtm_associated_payments
+          label: 'Pagos asociados'
+        created:
+          id: created
+          table: service_request
+          field: created
+          entity_type: service_request
+          entity_field: created
+          plugin_id: field
+          label: Creada
+        rtm_operations:
+          id: rtm_operations
+          table: service_request
+          field: rtm_operations
+          plugin_id: rtm_service_request_operations
+          label: Acciones
+      pager:
+        type: full
+        options:
+          items_per_page: 50
+          offset: 0
+          id: 0
+      exposed_form:
+        type: bef
+        options:
+          submit_button: Filtrar
+          reset_button: true
+          reset_button_label: Limpiar
+      access:
+        type: perm
+        options:
+          perm: 'view own service_request'
+      sorts:
+        created:
+          id: created
+          table: service_request
+          field: created
+          entity_type: service_request
+          entity_field: created
+          plugin_id: date
+          order: DESC
+      filters:
+        created:
+          id: created
+          table: service_request
+          field: created
+          entity_type: service_request
+          entity_field: created
+          plugin_id: date
+          operator: between
+          exposed: true
+          expose:
+            operator_id: created_op
+            label: 'Rango de creación'
+            identifier: created
+        type:
+          id: type
+          table: service_request
+          field: type
+          entity_type: service_request
+          entity_field: type
+          plugin_id: bundle
+          exposed: true
+          expose:
+            operator_id: type_op
+            label: Tipo
+            identifier: type
+        status:
+          id: status
+          table: service_request
+          field: status
+          entity_type: service_request
+          entity_field: status
+          plugin_id: list_field
+          exposed: true
+          expose:
+            operator_id: status_op
+            label: Estado
+            identifier: status
+            multiple: true
+        payment_mode:
+          id: payment_mode
+          table: service_request
+          field: payment_mode
+          entity_type: service_request
+          entity_field: payment_mode
+          plugin_id: string
+          operator: '='
+          exposed: true
+          expose:
+            operator_id: payment_mode_op
+            label: 'Modo de pago'
+            identifier: payment_mode
+        vehicle_plate:
+          id: vehicle_plate
+          table: service_request
+          field: vehicle_plate
+          entity_type: service_request
+          entity_field: vehicle_plate
+          plugin_id: string
+          operator: contains
+          exposed: true
+          expose:
+            operator_id: vehicle_plate_op
+            label: Placa
+            identifier: vehicle_plate
+        doc_number:
+          id: doc_number
+          table: service_request
+          field: doc_number
+          entity_type: service_request
+          entity_field: doc_number
+          plugin_id: string
+          operator: contains
+          exposed: true
+          expose:
+            operator_id: doc_number_op
+            label: 'Documento titular'
+            identifier: doc_number
+        request_number:
+          id: request_number
+          table: service_request
+          field: request_number
+          entity_type: service_request
+          entity_field: request_number
+          plugin_id: string
+          operator: contains
+          exposed: true
+          expose:
+            operator_id: request_number_op
+            label: 'N.º solicitud'
+            identifier: request_number
+        payment_number_filter:
+          id: payment_number_filter
+          table: service_request
+          field: payment_number_filter
+          plugin_id: rtm_service_request_payment_number
+          exposed: true
+          expose:
+            operator_id: payment_number_filter_op
+            label: 'N.º pago'
+            identifier: payment_number
+        cda_id:
+          id: cda_id
+          table: service_request
+          field: cda_id
+          entity_type: service_request
+          entity_field: cda_id
+          plugin_id: numeric
+          operator: '='
+          exposed: true
+          expose:
+            operator_id: cda_id_op
+            label: 'CDA (ID)'
+            identifier: cda_id
+        uid:
+          id: uid
+          table: service_request
+          field: uid
+          entity_type: service_request
+          entity_field: uid
+          plugin_id: numeric
+          operator: '='
+          exposed: true
+          expose:
+            operator_id: uid_op
+            label: 'Usuario creador (ID)'
+            identifier: uid
+        has_balance:
+          id: has_balance
+          table: service_request
+          field: has_balance
+          plugin_id: rtm_service_request_has_balance
+          exposed: true
+          value: All
+          expose:
+            operator_id: has_balance_op
+            label: 'Solo con saldo'
+            identifier: has_balance
+        overdue_filter:
+          id: overdue_filter
+          table: service_request
+          field: overdue_filter
+          plugin_id: rtm_service_request_overdue
+          exposed: true
+          value: All
+          expose:
+            operator_id: overdue_filter_op
+            label: Vencidas
+            identifier: overdue
+      query:
+        type: views_query
+        options:
+          query_tags:
+            - service_request_access
+      style:
+        type: table
+      row:
+        type: fields
+  page_1:
+    id: page_1
+    display_title: Listado
+    display_plugin: page
+    position: 1
+    display_options:
+      path: solicitudes
+  data_export_1:
+    id: data_export_1
+    display_title: 'Exportar CSV'
+    display_plugin: data_export
+    position: 2
+    display_options:
+      path: solicitudes/exportar.csv
+      filename: solicitudes-rtm.csv
+      displays:
+        page_1: page_1
+      style:
+        type: data_export
+        options:
+          formats:
+            csv: csv
+      pager:
+        type: none
+      export_method: standard
+  data_export_2:
+    id: data_export_2
+    display_title: 'Exportar XLSX'
+    display_plugin: data_export
+    position: 3
+    display_options:
+      path: solicitudes/exportar.xlsx
+      filename: solicitudes-rtm.xlsx
+      displays:
+        page_1: page_1
+      style:
+        type: data_export
+        options:
+          formats:
+            xlsx: xlsx
+      pager:
+        type: none
+      export_method: standard

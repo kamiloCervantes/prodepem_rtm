@@ -1,0 +1,25 @@
+<div class="rtm-auth-shell">
+  <section class="rtm-auth-brand" aria-label="Información institucional">
+    <div class="rtm-auth-brand-inner">
+      <div class="rtm-auth-logo">
+        <span class="rtm-auth-badge-brand">PRODEPEM</span>
+      </div>
+      <h1 class="rtm-auth-headline">{{ 'Restablecer contraseña'|t }}</h1>
+      <p class="rtm-auth-copy">
+        {{ 'Define una nueva contraseña segura para acceder a la plataforma PRODEPEM RTM & SOAT.'|t }}
+      </p>
+    </div>
+  </section>
+
+  <main class="rtm-auth-panel" role="main">
+    <div class="rtm-auth-card">
+      <h2 class="rtm-auth-title">{{ 'Restablecer acceso'|t }}</h2>
+      {{ page.highlighted }}
+      {{ messages }}
+      {{ page.content }}
+      <div class="rtm-auth-links">
+        <a href="{{ path('user.login') }}">&larr; {{ 'Volver al inicio de sesión'|t }}</a>
+      </div>
+    </div>
+  </main>
+</div>

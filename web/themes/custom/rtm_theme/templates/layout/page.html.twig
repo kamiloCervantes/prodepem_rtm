@@ -1,0 +1,32 @@
+<div class="rtm-layout">
+  <header class="rtm-topbar">
+    <button type="button" class="rtm-sidebar-toggle" aria-expanded="false" aria-controls="rtm-sidebar-nav">
+      ☰ Menú
+    </button>
+    <div class="rtm-brand">PRODEPEM RTM &amp; SOAT</div>
+    {{ page.header }}
+  </header>
+
+  <div class="rtm-shell">
+    <aside id="rtm-sidebar-nav" class="rtm-sidebar" aria-label="Navegación principal">
+      {% if rtm_main_menu %}
+        <nav class="rtm-nav">
+          {{ rtm_main_menu }}
+        </nav>
+      {% endif %}
+      {{ page.sidebar }}
+    </aside>
+
+    <main class="rtm-main" role="main">
+      {{ page.breadcrumb }}
+      {{ page.highlighted }}
+      {{ page.content }}
+    </main>
+  </div>
+
+  {% if page.footer %}
+    <footer class="rtm-footer">
+      {{ page.footer }}
+    </footer>
+  {% endif %}
+</div>

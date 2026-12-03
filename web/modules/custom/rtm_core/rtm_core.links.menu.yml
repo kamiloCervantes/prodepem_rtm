@@ -53,3 +53,93 @@ entity.rtm_cda.collection:
   parent: system.admin_structure
   route_name: entity.rtm_cda.collection
   weight: 10
+
+rtm_core.main.dashboard:
+  title: 'Inicio'
+  route_name: rtm_core.dashboard
+  menu_name: rtm-main
+  weight: 0
+
+rtm_core.main.new_rtm:
+  title: 'Nueva solicitud RTM'
+  route_name: rtm_core.service_request_add
+  route_parameters:
+    tipo: rtm
+  menu_name: rtm-main
+  weight: 10
+
+rtm_core.main.new_soat:
+  title: 'Nueva solicitud SOAT'
+  route_name: rtm_core.service_request_add
+  route_parameters:
+    tipo: soat
+  menu_name: rtm-main
+  weight: 15
+
+rtm_core.main.requests:
+  title: 'Solicitudes'
+  route_name: entity.service_request.collection
+  menu_name: rtm-main
+  weight: 20
+
+rtm_core.main.requests_to_pay:
+  title: 'Solicitudes por pagar'
+  route_name: rtm_core.requests_to_pay
+  parent: rtm_core.main.requests
+  menu_name: rtm-main
+  weight: 25
+
+rtm_core.main.payments:
+  title: 'Pagos'
+  route_name: entity.payment.collection
+  menu_name: rtm-main
+  weight: 30
+
+rtm_core.main.manual_payment:
+  title: 'Registrar pago manual'
+  route_name: rtm_core.manual_payment
+  parent: rtm_core.main.payments
+  menu_name: rtm-main
+  weight: 35
+
+rtm_core.main.reports:
+  title: 'Reportes'
+  route_name: rtm_core.reports
+  menu_name: rtm-main
+  weight: 40
+
+rtm_core.main.cdas:
+  title: 'Organizaciones CDA'
+  route_name: entity.rtm_cda.collection
+  menu_name: rtm-main
+  weight: 50
+
+rtm_core.main.org_users:
+  title: 'Mi organización › Usuarios'
+  route_name: rtm_core.organization_users
+  menu_name: rtm-main
+  weight: 55
+
+rtm_core.main.admin_users:
+  title: 'Administración › Usuarios'
+  route_name: entity.user.collection
+  menu_name: rtm-main
+  weight: 60
+
+rtm_core.main.settings:
+  title: 'Tarifas y configuración'
+  route_name: rtm_core.settings
+  menu_name: rtm-main
+  weight: 70
+
+rtm_core.main.account:
+  title: 'Mi cuenta'
+  route_name: user.page
+  menu_name: rtm-main
+  weight: 90
+
+rtm_core.main.logout:
+  title: 'Salir'
+  route_name: user.logout
+  menu_name: rtm-main
+  weight: 100

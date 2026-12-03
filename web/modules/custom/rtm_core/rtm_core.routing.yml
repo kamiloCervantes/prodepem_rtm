@@ -390,3 +390,34 @@ entity.payment_item.edit_form:
     parameters:
       payment_item:
         type: entity:payment_item
+
+rtm_core.dashboard:
+  path: '/panel'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\RtmDashboardController::index'
+    _title: 'Tablero RTM / SOAT'
+  requirements:
+    _permission: 'access rtm dashboard'
+
+rtm_core.reports:
+  path: '/reportes'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\RtmReportsController::index'
+    _title: 'Reportes RTM / SOAT'
+  requirements:
+    _permission: 'access rtm reports'
+
+rtm_core.report_detail:
+  path: '/reportes/{report}'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\RtmReportsController::view'
+    _title: 'Reporte operativo'
+  requirements:
+    _custom_access: '\Drupal\rtm_core\Controller\RtmReportsController::accessReport'
+
+rtm_core.report_export:
+  path: '/reportes/{report}/exportar'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\RtmReportsController::exportCsv'
+  requirements:
+    _custom_access: '\Drupal\rtm_core\Controller\RtmReportsController::accessReport'

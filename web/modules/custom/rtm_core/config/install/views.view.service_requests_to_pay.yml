@@ -1,0 +1,119 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - rtm_core
+    - user
+    - views_bulk_operations
+id: service_requests_to_pay
+label: 'Solicitudes por pagar (VBO)'
+module: rtm_core
+description: 'Solicitudes a 7 días con saldo pendiente y acción en lote Pagar seleccionadas.'
+tag: ''
+base_table: service_request
+base_field: id
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    position: 0
+    display_options:
+      title: 'Solicitudes por pagar'
+      fields:
+        views_bulk_operations_bulk_form:
+          id: views_bulk_operations_bulk_form
+          table: views
+          field: views_bulk_operations_bulk_form
+          plugin_id: views_bulk_operations_bulk_form
+          label: ''
+          selected_actions:
+            - action_id: rtm_core_pay_selected_requests
+              preconfiguration: {  }
+        request_number:
+          id: request_number
+          table: service_request
+          field: request_number
+          entity_type: service_request
+          entity_field: request_number
+          plugin_id: field
+          label: 'N.º solicitud'
+          settings:
+            link_to_entity: true
+        vehicle_plate:
+          id: vehicle_plate
+          table: service_request
+          field: vehicle_plate
+          entity_type: service_request
+          entity_field: vehicle_plate
+          plugin_id: field
+          label: Placa
+        due_date:
+          id: due_date
+          table: service_request
+          field: due_date
+          entity_type: service_request
+          entity_field: due_date
+          plugin_id: field
+          label: 'Fecha límite'
+        balance:
+          id: balance
+          table: service_request
+          field: balance
+          plugin_id: rtm_service_request_balance
+          label: Saldo
+        status_badge:
+          id: status_badge
+          table: service_request
+          field: status_badge
+          plugin_id: rtm_status_badge
+          label: Estado
+      pager:
+        type: full
+        options:
+          items_per_page: 50
+      access:
+        type: perm
+        options:
+          perm: 'pay service_request'
+      sorts:
+        due_date:
+          id: due_date
+          table: service_request
+          field: due_date
+          entity_type: service_request
+          entity_field: due_date
+          plugin_id: standard
+          order: ASC
+      filters:
+        has_balance:
+          id: has_balance
+          table: service_request
+          field: has_balance
+          plugin_id: rtm_service_request_has_balance
+          value: '1'
+        payment_mode:
+          id: payment_mode
+          table: service_request
+          field: payment_mode
+          entity_type: service_request
+          entity_field: payment_mode
+          plugin_id: string
+          operator: '='
+          value: pago_7_dias
+      query:
+        type: views_query
+        options:
+          query_tags:
+            - service_request_access
+      style:
+        type: table
+      row:
+        type: fields
+  page_1:
+    id: page_1
+    display_title: Listado
+    display_plugin: page
+    position: 1
+    display_options:
+      path: solicitudes/por-pagar/lote
