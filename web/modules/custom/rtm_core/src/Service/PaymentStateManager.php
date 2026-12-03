@@ -11,6 +11,8 @@ use Drupal\rtm_core\Entity\PaymentInterface;
 use Drupal\rtm_core\Entity\PaymentItemInterface;
 use Drupal\rtm_core\Entity\PaymentTransactionInterface;
 use Drupal\rtm_core\Entity\ServiceRequestInterface;
+use Drupal\rtm_core\Event\PaymentStatusChangedEvent;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Coordinates payment status changes and recalculates service request balances.
@@ -21,6 +23,7 @@ final class PaymentStateManager {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly RequestStateManager $requestStateManager,
     private readonly TimeInterface $time,
+    private readonly ?EventDispatcherInterface $eventDispatcher = NULL,
   ) {}
 
   /**
@@ -64,6 +67,11 @@ final class PaymentStateManager {
     $logNote = $note !== '' ? $note : 'Pago ' . $payment->getPaymentNumber() . ' aprobado.';
     $this->recalculateAssociatedRequests($payment, $actor, $logNote);
 
+    $this->eventDispatcher?->dispatch(
+      new PaymentStatusChangedEvent($payment, $current, PaymentInterface::STATUS_APROBADO, $logNote, $actor),
+      PaymentStatusChangedEvent::EVENT_NAME,
+    );
+
     return $payment;
   }
 
@@ -89,7 +97,8 @@ final class PaymentStateManager {
    * Marks a payment as en_revision without releasing linked service requests.
    */
   public function markInRevision(PaymentInterface $payment, string $transactionId = ''): PaymentInterface {
-    if (!in_array($payment->getStatus(), [PaymentInterface::STATUS_PENDIENTE, PaymentInterface::STATUS_EN_PROCESO], TRUE)) {
+    $from = $payment->getStatus();
+    if (!in_array($from, [PaymentInterface::STATUS_PENDIENTE, PaymentInterface::STATUS_EN_PROCESO], TRUE)) {
       throw new \DomainException(sprintf('No se puede marcar en revisión un pago en estado "%s".', $payment->getStatus()));
     }
     $payment->setStatus(PaymentInterface::STATUS_EN_REVISION);
@@ -97,6 +106,12 @@ final class PaymentStateManager {
       $payment->set('gateway_transaction_id', $transactionId);
     }
     $payment->save();
+
+    $this->eventDispatcher?->dispatch(
+      new PaymentStatusChangedEvent($payment, $from, PaymentInterface::STATUS_EN_REVISION, 'Diferencia de monto reportada por pasarela.'),
+      PaymentStatusChangedEvent::EVENT_NAME,
+    );
+
     return $payment;
   }
 
@@ -108,7 +123,8 @@ final class PaymentStateManager {
       throw new \InvalidArgumentException('El estado de fallo debe ser rechazado o expirado.');
     }
 
-    if (!in_array($payment->getStatus(), [
+    $from = $payment->getStatus();
+    if (!in_array($from, [
       PaymentInterface::STATUS_PENDIENTE,
       PaymentInterface::STATUS_EN_PROCESO,
       PaymentInterface::STATUS_EN_REVISION,
@@ -121,6 +137,12 @@ final class PaymentStateManager {
       $payment->set('void_reason', trim($reason));
     }
     $payment->save();
+
+    $this->eventDispatcher?->dispatch(
+      new PaymentStatusChangedEvent($payment, $from, $targetStatus, trim($reason)),
+      PaymentStatusChangedEvent::EVENT_NAME,
+    );
+
     return $payment;
   }
 

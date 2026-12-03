@@ -34,7 +34,7 @@ services:
 
   rtm_core.payment_state_manager:
     class: Drupal\rtm_core\Service\PaymentStateManager
-    arguments: ['@entity_type.manager', '@rtm_core.request_state_manager', '@datetime.time']
+    arguments: ['@entity_type.manager', '@rtm_core.request_state_manager', '@datetime.time', '@event_dispatcher']
 
   plugin.manager.rtm_payment_gateway:
     class: Drupal\rtm_core\Plugin\PaymentGateway\PaymentGatewayManager
@@ -81,3 +81,19 @@ services:
       - '@entity_type.manager'
       - '@rtm_core.credit_quota'
       - '@datetime.time'
+
+  rtm_core.notification:
+    class: Drupal\rtm_core\Service\RtmNotificationService
+    arguments:
+      - '@entity_type.manager'
+      - '@queue'
+      - '@plugin.manager.mail'
+      - '@renderer'
+      - '@logger.channel.rtm_core'
+
+  rtm_core.notification_subscriber:
+    class: Drupal\rtm_core\EventSubscriber\RtmNotificationSubscriber
+    arguments:
+      - '@rtm_core.notification'
+    tags:
+      - { name: event_subscriber }

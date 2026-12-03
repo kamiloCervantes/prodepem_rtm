@@ -421,3 +421,11 @@ rtm_core.report_export:
     _controller: '\Drupal\rtm_core\Controller\RtmReportsController::exportCsv'
   requirements:
     _custom_access: '\Drupal\rtm_core\Controller\RtmReportsController::accessReport'
+
+rtm_core.audit_log:
+  path: '/admin/rtm/auditoria'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\RtmAuditController::index'
+    _title: 'Auditoría de cambios de estado'
+  requirements:
+    _permission: 'view any service_request'

@@ -26,6 +26,13 @@ final class ServiceRequestStorageSchema extends SqlContentEntityStorageSchema {
       $schema[$baseTable]['unique keys'] += [
         'service_request__request_number' => ['request_number'],
       ];
+      $schema[$baseTable]['indexes'] += [
+        'service_request__status' => ['status'],
+        'service_request__cda_id' => ['cda_id'],
+        'service_request__created' => ['created'],
+        'service_request__vehicle_plate' => ['vehicle_plate'],
+        'service_request__cda_status_created' => ['cda_id', 'status', 'created'],
+      ];
     }
 
     return $schema;

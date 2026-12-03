@@ -18,6 +18,7 @@ use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\rtm_core\Entity\ServiceRequestInterface;
 use Drupal\rtm_core\Form\OrganizationUserForm;
 use Drupal\user\UserInterface;
 use Drupal\views\ViewExecutable;
@@ -444,4 +445,46 @@ function rtm_core_user_login_generic_error_validate(array &$form, FormStateInter
       break;
     }
   }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for service_request.
+ */
+function rtm_core_service_request_insert(EntityInterface $entity): void {
+  if (!$entity instanceof ServiceRequestInterface) {
+    return;
+  }
+  /** @var \Drupal\rtm_core\Service\RtmNotificationService $notifier */
+  $notifier = \Drupal::service('rtm_core.notification');
+  $notifier->notifyRequestCreated($entity);
+}
+
+/**
+ * Implements hook_theme().
+ *
+ * @phpstan-return array<string, array<string, mixed>>
+ */
+function rtm_core_theme(): array {
+  return [
+    'rtm_core_email' => [
+      'variables' => [
+        'template_key' => 'generic',
+        'subject' => '',
+        'context' => [],
+      ],
+      'template' => 'email/rtm-email',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_mail().
+ *
+ * @phpstan-param array<string, mixed> $message
+ * @phpstan-param array<string, mixed> $params
+ */
+function rtm_core_mail(string $key, array &$message, array $params): void {
+  $message['headers']['Content-Type'] = 'text/html; charset=UTF-8; format=flowed; delsp=yes';
+  $message['subject'] = (string) ($params['subject'] ?? 'Notificación PRODEPEM RTM');
+  $message['body'][] = (string) ($params['body'] ?? '');
 }

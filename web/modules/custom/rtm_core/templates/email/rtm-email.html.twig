@@ -1,0 +1,57 @@
+<div style="font-family: Arial, sans-serif; background:#f8fafc; padding:24px; color:#0f172a;">
+  <div style="max-width:600px; margin:0 auto; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden;">
+    <div style="background:#0f172a; color:#ffffff; padding:16px 24px; font-weight:700; font-size:16px;">
+      PRODEPEM · Plataforma RTM &amp; SOAT
+    </div>
+    <div style="padding:24px;">
+      <h2 style="margin:0 0 12px; color:#0f172a; font-size:18px;">{{ context.headline|default(subject) }}</h2>
+      <table style="width:100%; border-collapse:collapse; margin-top:12px;">
+        {% if context.request_number %}
+          <tr>
+            <td style="padding:6px 0; color:#64748b;">Solicitud:</td>
+            <td style="padding:6px 0; font-weight:600;">{{ context.request_number }}</td>
+          </tr>
+        {% endif %}
+        {% if context.payment_number %}
+          <tr>
+            <td style="padding:6px 0; color:#64748b;">Pago:</td>
+            <td style="padding:6px 0; font-weight:600;">{{ context.payment_number }}</td>
+          </tr>
+        {% endif %}
+        {% if context.vehicle_plate %}
+          <tr>
+            <td style="padding:6px 0; color:#64748b;">Placa:</td>
+            <td style="padding:6px 0; font-weight:600;">{{ context.vehicle_plate }}</td>
+          </tr>
+        {% endif %}
+        {% if context.amount %}
+          <tr>
+            <td style="padding:6px 0; color:#64748b;">Valor:</td>
+            <td style="padding:6px 0; font-weight:600;">{{ context.amount }}</td>
+          </tr>
+        {% endif %}
+        {% if context.status %}
+          <tr>
+            <td style="padding:6px 0; color:#64748b;">Estado:</td>
+            <td style="padding:6px 0; font-weight:600;">{{ context.status }}</td>
+          </tr>
+        {% endif %}
+        {% if context.due_date and context.due_date != 'N/A' %}
+          <tr>
+            <td style="padding:6px 0; color:#64748b;">Fecha límite:</td>
+            <td style="padding:6px 0; font-weight:600;">{{ context.due_date }}</td>
+          </tr>
+        {% endif %}
+        {% if context.note %}
+          <tr>
+            <td style="padding:6px 0; color:#64748b;">Detalle:</td>
+            <td style="padding:6px 0;">{{ context.note }}</td>
+          </tr>
+        {% endif %}
+      </table>
+    </div>
+    <div style="background:#f1f5f9; padding:12px 24px; font-size:12px; color:#64748b;">
+      Este es un mensaje automático de PRODEPEM RTM &amp; SOAT.
+    </div>
+  </div>
+</div>
