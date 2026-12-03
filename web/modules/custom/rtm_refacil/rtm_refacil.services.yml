@@ -2,3 +2,28 @@ services:
   logger.channel.rtm_refacil:
     parent: logger.channel_base
     arguments: ['rtm_refacil']
+
+  rtm_refacil.signature_verifier:
+    class: \Drupal\rtm_refacil\Service\RefacilSignatureVerifier
+
+  rtm_refacil.status_mapper:
+    class: \Drupal\rtm_refacil\Service\RefacilStatusMapper
+
+  rtm_refacil.client:
+    class: \Drupal\rtm_refacil\Service\RefacilClient
+    arguments:
+      - '@http_client'
+      - '@config.factory'
+      - '@key.repository'
+      - '@lock'
+      - '@state'
+      - '@datetime.time'
+      - '@logger.channel.rtm_refacil'
+
+  rtm_refacil.webhook_processor:
+    class: \Drupal\rtm_refacil\Service\RefacilWebhookProcessor
+    arguments:
+      - '@entity_type.manager'
+      - '@rtm_core.payment_state_manager'
+      - '@rtm_refacil.status_mapper'
+      - '@logger.channel.rtm_refacil'

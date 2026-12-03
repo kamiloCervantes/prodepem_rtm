@@ -1,0 +1,6 @@
+rtm_refacil.settings:
+  title: 'Refácil Pay API 2.0'
+  description: 'Configurar ambiente, credenciales Key y parámetros de enlace de pago Refácil.'
+  parent: rtm_core.admin_config_rtm
+  route_name: rtm_refacil.settings
+  weight: 60

@@ -1,0 +1,9 @@
+services:
+  rtm_refacil.commands:
+    class: \Drupal\rtm_refacil\Commands\RtmRefacilCommands
+    arguments:
+      - '@rtm_refacil.client'
+      - '@entity_type.manager'
+      - '@rtm_core.payment_checkout'
+    tags:
+      - { name: drush.command }

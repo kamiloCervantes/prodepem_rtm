@@ -1,1 +1,18 @@
-# Rutas de integración Refácil (se poblarán en la etapa 6).
+rtm_refacil.settings:
+  path: '/admin/config/rtm/refacil'
+  defaults:
+    _form: '\Drupal\rtm_refacil\Form\RefacilSettingsForm'
+    _title: 'Configuración Refácil Pay API 2.0'
+  requirements:
+    _permission: 'administer rtm refacil'
+
+rtm_refacil.webhook:
+  path: '/api/refacil/webhook'
+  methods: ['POST']
+  defaults:
+    _controller: '\Drupal\rtm_refacil\Controller\RefacilWebhookController::handle'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+    _auth: []

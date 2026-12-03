@@ -1,0 +1,7 @@
+environment: 'qa'
+username_key: ''
+password_key: ''
+hash_key: ''
+brand_id: ''
+expires_in: 60
+token_ttl_seconds: 6600

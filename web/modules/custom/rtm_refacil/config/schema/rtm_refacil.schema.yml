@@ -1,0 +1,25 @@
+rtm_refacil.settings:
+  type: config_object
+  label: 'Configuración de Refácil Pay API 2.0'
+  mapping:
+    environment:
+      type: string
+      label: 'Ambiente (qa o prod)'
+    username_key:
+      type: string
+      label: 'ID de clave Key para usuario'
+    password_key:
+      type: string
+      label: 'ID de clave Key para contraseña'
+    hash_key:
+      type: string
+      label: 'ID de clave Key para HASH_KEY'
+    brand_id:
+      type: string
+      label: 'Brand ID opcional'
+    expires_in:
+      type: integer
+      label: 'Expiración del enlace de pago (minutos)'
+    token_ttl_seconds:
+      type: integer
+      label: 'Vigencia en caché del token Bearer (segundos)'
