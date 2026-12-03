@@ -79,7 +79,8 @@ final class RefacilWebhookProcessor {
     if ($mappedStatus === PaymentInterface::STATUS_APROBADO) {
       $realAmountRaw = $payload['realAmount'] ?? NULL;
       $realAmount = $this->formatDecimal($realAmountRaw);
-      if ($realAmountRaw === NULL || bccomp($realAmount, $payment->getTotalAmount(), 2) !== 0) {
+      $expectedAmount = $this->formatDecimal($payment->getTotalAmount());
+      if ($realAmountRaw === NULL || $realAmount !== $expectedAmount) {
         $payment->set('gateway_cost', $gatewayCost);
         $payment->set('net_amount', $netAmount);
         $this->paymentStateManager->markInRevision($payment, $txId);
