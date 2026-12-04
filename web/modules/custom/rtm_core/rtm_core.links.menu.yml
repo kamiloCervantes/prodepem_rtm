@@ -54,8 +54,14 @@ entity.rtm_cda.collection:
   route_name: entity.rtm_cda.collection
   weight: 10
 
+rtm_core.main.welcome:
+  title: 'Bienvenida'
+  route_name: rtm_core.welcome
+  menu_name: rtm-main
+  weight: -10
+
 rtm_core.main.dashboard:
-  title: 'Inicio'
+  title: 'Tablero'
   route_name: rtm_core.dashboard
   menu_name: rtm-main
   weight: 0

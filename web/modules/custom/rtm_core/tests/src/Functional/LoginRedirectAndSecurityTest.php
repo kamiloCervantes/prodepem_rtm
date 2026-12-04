@@ -92,14 +92,17 @@ final class LoginRedirectAndSecurityTest extends BrowserTestBase {
     $this->assertSession()->addressEquals('/admin/content');
     $this->drupalLogout();
 
-    // 3. Distribuidor logs in by email and lands on /panel.
+    // 3. Distribuidor logs in by email and lands on /bienvenida.
     $this->submitLoginForm((string) $distribuidor->getEmail(), 'TestPass123!');
-    $this->assertSession()->addressEquals('/panel');
+    $this->assertSession()->addressEquals('/bienvenida');
+    $this->assertSession()->pageTextContains('Distribuidor');
+    $this->assertSession()->pageTextContains('Cerrar sesión');
     $this->drupalLogout();
 
-    // 4. Colaborador lands on /panel; ?destination= is respected.
+    // 4. Colaborador lands on /bienvenida; ?destination= is respected.
     $this->submitLoginForm($colaborador->getAccountName(), 'TestPass123!');
-    $this->assertSession()->addressEquals('/panel');
+    $this->assertSession()->addressEquals('/bienvenida');
+    $this->assertSession()->pageTextContains('Colaborador de organización CDA');
     $this->drupalLogout();
 
     $this->drupalGet('/user/login', ['query' => ['destination' => '/solicitudes']]);

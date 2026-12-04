@@ -6,15 +6,23 @@ namespace Drupal\rtm_core\Theme;
 
 use Drupal\Core\Extension\ThemeHandlerInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Theme\ThemeNegotiatorInterface;
 
 /**
- * Activates rtm_theme exclusively on RTM/SOAT platform routes.
+ * Activates rtm_theme for RTM/SOAT routes and RTM frontend roles.
  */
 final class RtmThemeNegotiator implements ThemeNegotiatorInterface {
 
+  private const RTM_FRONTEND_ROLES = [
+    'distribuidor',
+    'cda_admin',
+    'cda_colaborador',
+  ];
+
   public function __construct(
     private readonly ThemeHandlerInterface $themeHandler,
+    private readonly AccountProxyInterface $currentUser,
   ) {}
 
   /**
@@ -38,6 +46,7 @@ final class RtmThemeNegotiator implements ThemeNegotiatorInterface {
     }
 
     foreach ([
+      '/bienvenida',
       '/panel',
       '/reportes',
       '/solicitudes',
@@ -75,6 +84,15 @@ final class RtmThemeNegotiator implements ThemeNegotiatorInterface {
       'user.reset.form',
     ], TRUE)) {
       return TRUE;
+    }
+
+    // For RTM roles (distribuidor, cda_admin, cda_colaborador), use rtm_theme
+    // across application frontend routes (e.g. /user, /admin/people, etc.).
+    $userRoles = $this->currentUser->getRoles(TRUE);
+    foreach (self::RTM_FRONTEND_ROLES as $role) {
+      if (in_array($role, $userRoles, TRUE)) {
+        return TRUE;
+      }
     }
 
     return FALSE;

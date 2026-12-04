@@ -429,3 +429,11 @@ rtm_core.audit_log:
     _title: 'Auditoría de cambios de estado'
   requirements:
     _permission: 'view any service_request'
+
+rtm_core.welcome:
+  path: '/bienvenida'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\RtmWelcomeController::index'
+    _title: 'Bienvenida'
+  requirements:
+    _user_is_logged_in: 'TRUE'

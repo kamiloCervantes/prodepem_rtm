@@ -4,15 +4,15 @@ login:
     allow_destination: true
     weight: -10
   distribuidor:
-    redirect_url: '/panel'
+    redirect_url: '/bienvenida'
     allow_destination: true
     weight: -5
   cda_admin:
-    redirect_url: '/panel'
+    redirect_url: '/bienvenida'
     allow_destination: true
     weight: 0
   cda_colaborador:
-    redirect_url: '/panel'
+    redirect_url: '/bienvenida'
     allow_destination: true
     weight: 5
 logout:

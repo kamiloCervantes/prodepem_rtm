@@ -70,7 +70,7 @@ services:
 
   rtm_core.theme_negotiator:
     class: Drupal\rtm_core\Theme\RtmThemeNegotiator
-    arguments: ['@theme_handler']
+    arguments: ['@theme_handler', '@current_user']
     tags:
       - { name: theme_negotiator, priority: 100 }
 

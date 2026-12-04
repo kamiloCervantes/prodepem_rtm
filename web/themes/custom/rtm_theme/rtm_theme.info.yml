@@ -1,14 +1,17 @@
 name: 'RTM Theme'
 type: theme
-description: 'Tema front-end para la plataforma de solicitudes y pagos RTM/SOAT PRODEPEM.'
+description: 'Subtema de Bootstrap Barrio para la plataforma de solicitudes y pagos RTM/SOAT PRODEPEM.'
 package: 'Prodepem RTM'
 core_version_requirement: ^11
-base theme: olivero
+base theme: bootstrap_barrio
 libraries:
+  - bootstrap_barrio/bootstrap_cdn
   - rtm_theme/global-styling
 regions:
+  top_header: 'Top header'
   header: 'Encabezado'
-  sidebar: 'Menú lateral'
+  sidebar_first: 'Menú lateral'
+  sidebar: 'Menú lateral RTM'
   breadcrumb: 'Migas de pan'
   highlighted: 'Mensajes destacados'
   content: 'Contenido principal'
