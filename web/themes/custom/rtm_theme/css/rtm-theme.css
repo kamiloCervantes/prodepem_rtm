@@ -226,19 +226,28 @@
 .rtm-user-popover {
   display: none;
   position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 0.75rem;
-  right: 0.75rem;
+  bottom: 0.75rem;
+  left: calc(100% + 0.5rem);
+  width: 240px;
   background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 0.75rem;
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.25);
-  z-index: 1050;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
+  z-index: 2050;
   overflow: hidden;
 }
 
 .rtm-user-popover.is-open {
   display: block;
+}
+
+@media (max-width: 900px) {
+  .rtm-user-popover {
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    bottom: calc(100% + 0.5rem);
+  }
 }
 
 .rtm-user-popover-header {

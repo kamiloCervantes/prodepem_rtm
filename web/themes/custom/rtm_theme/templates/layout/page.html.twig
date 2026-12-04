@@ -36,17 +36,17 @@
             </div>
             <div class="rtm-user-popover-actions">
               <a href="{{ rtm_user_info.account_url }}" class="rtm-user-popover-item" role="menuitem">
-                <span aria-hidden="true">👤</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 <span>{{ 'Mi cuenta'|t }}</span>
               </a>
               <a href="{{ rtm_user_info.logout_url }}" class="rtm-user-popover-item rtm-user-popover-item--danger" role="menuitem">
-                <span aria-hidden="true">↪</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                 <span>{{ 'Salir'|t }}</span>
               </a>
             </div>
           </div>
 
-          <button type="button" class="rtm-user-trigger" aria-expanded="false" aria-controls="rtm-user-popover">
+          <button type="button" class="rtm-user-trigger" aria-expanded="false" aria-controls="rtm-user-popover" onclick="var p=document.getElementById('rtm-user-popover');if(p){var o=p.classList.toggle('is-open');this.setAttribute('aria-expanded',o?'true':'false');}">
             <span class="rtm-user-avatar">{{ rtm_user_info.initials }}</span>
             <span class="rtm-user-meta">
               <span class="rtm-user-name">{{ rtm_user_info.display_name }}</span>
