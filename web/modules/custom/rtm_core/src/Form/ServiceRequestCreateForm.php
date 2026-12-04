@@ -124,14 +124,22 @@ final class ServiceRequestCreateForm extends FormBase {
       ];
     }
 
-    $form['payment_mode'] = [
-      '#type' => 'radios',
-      '#title' => $this->t('Modo de pago'),
-      '#options' => $paymentModeOptions,
-      '#default_value' => $paymentModeOptions !== [] ? array_key_first($paymentModeOptions) : NULL,
-      '#required' => TRUE,
-      '#access' => $paymentModeOptions !== [],
-    ];
+    if (count($paymentModeOptions) === 1) {
+      $form['payment_mode'] = [
+        '#type' => 'value',
+        '#value' => (string) array_key_first($paymentModeOptions),
+      ];
+    }
+    else {
+      $form['payment_mode'] = [
+        '#type' => 'radios',
+        '#title' => $this->t('Modo de pago'),
+        '#options' => $paymentModeOptions,
+        '#default_value' => $paymentModeOptions !== [] ? array_key_first($paymentModeOptions) : NULL,
+        '#required' => TRUE,
+        '#access' => $paymentModeOptions !== [],
+      ];
+    }
 
     $form['vehicle'] = [
       '#type' => 'fieldset',
