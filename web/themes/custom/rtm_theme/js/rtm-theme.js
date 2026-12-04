@@ -33,6 +33,31 @@
         });
         input.parentNode.insertBefore(toggle, input.nextSibling);
       });
+
+      once('rtm-user-popover', '.rtm-user-trigger', context).forEach(function (trigger) {
+        const popover = document.getElementById('rtm-user-popover');
+        if (!popover) {
+          return;
+        }
+        trigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const isHidden = popover.hasAttribute('hidden');
+          if (isHidden) {
+            popover.removeAttribute('hidden');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+          else {
+            popover.setAttribute('hidden', 'hidden');
+            trigger.setAttribute('aria-expanded', 'false');
+          }
+        });
+        document.addEventListener('click', function (e) {
+          if (!popover.hasAttribute('hidden') && !popover.contains(e.target) && !trigger.contains(e.target)) {
+            popover.setAttribute('hidden', 'hidden');
+            trigger.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
     }
   };
 })(Drupal, once);

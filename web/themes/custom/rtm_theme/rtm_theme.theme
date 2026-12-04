@@ -32,8 +32,8 @@ function rtm_theme_preprocess_page(array &$variables): void {
   $roleLabels = [
     'administrator' => (string) t('Administrador'),
     'distribuidor' => (string) t('Distribuidor'),
-    'cda_admin' => (string) t('Administrador de organización CDA'),
-    'cda_colaborador' => (string) t('Colaborador de organización CDA'),
+    'cda_admin' => (string) t('Administrador CDA'),
+    'cda_colaborador' => (string) t('Colaborador CDA'),
   ];
 
   $displayRole = (string) t('Usuario autenticado');
@@ -44,11 +44,28 @@ function rtm_theme_preprocess_page(array &$variables): void {
     }
   }
 
+  $displayName = trim($currentUser->getDisplayName());
+  $parts = preg_split('/\s+/', $displayName) ?: [];
+  $initials = '';
+  if (count($parts) >= 2) {
+    $initials = mb_strtoupper(mb_substr($parts[0], 0, 1) . mb_substr($parts[1], 0, 1));
+  }
+  elseif ($displayName !== '') {
+    $initials = mb_strtoupper(mb_substr($displayName, 0, 2));
+  }
+
   $variables['rtm_user_info'] = [
     'is_authenticated' => $currentUser->isAuthenticated(),
-    'display_name' => $currentUser->getDisplayName(),
+    'display_name' => $displayName,
+    'email' => (string) ($currentUser->getEmail() ?? ''),
+    'initials' => $initials !== '' ? $initials : 'US',
     'role_label' => $displayRole,
     'account_url' => Url::fromRoute('user.page')->toString(),
     'logout_url' => Url::fromRoute('user.logout')->toString(),
   ];
+
+  $request = \Drupal::request();
+  $routeMatch = \Drupal::routeMatch();
+  $title = \Drupal::service('title_resolver')->getTitle($request, $routeMatch->getRouteObject());
+  $variables['rtm_page_title'] = $title;
 }

@@ -68,7 +68,7 @@ rtm_core.main.dashboard:
 
 rtm_core.main.new_rtm:
   title: 'Nueva solicitud RTM'
-  route_name: rtm_core.service_request_add
+  route_name: rtm_core.service_request_create
   route_parameters:
     tipo: rtm
   menu_name: rtm-main
@@ -76,7 +76,7 @@ rtm_core.main.new_rtm:
 
 rtm_core.main.new_soat:
   title: 'Nueva solicitud SOAT'
-  route_name: rtm_core.service_request_add
+  route_name: rtm_core.service_request_create
   route_parameters:
     tipo: soat
   menu_name: rtm-main
@@ -90,7 +90,7 @@ rtm_core.main.requests:
 
 rtm_core.main.requests_to_pay:
   title: 'Solicitudes por pagar'
-  route_name: rtm_core.requests_to_pay
+  route_name: rtm_core.pending_requests_pay
   parent: rtm_core.main.requests
   menu_name: rtm-main
   weight: 25

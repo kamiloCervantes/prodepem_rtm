@@ -100,21 +100,21 @@ final class RtmWelcomeController extends ControllerBase {
         [
           'title' => $this->t('Nueva solicitud RTM'),
           'desc' => $this->t('Registra una revisión técnico-mecánica con tarifa vigente.'),
-          'route' => 'rtm_core.service_request_add',
+          'route' => 'rtm_core.service_request_create',
           'params' => ['tipo' => 'rtm'],
           'btn' => $this->t('Crear RTM'),
         ],
         [
           'title' => $this->t('Nueva solicitud SOAT'),
           'desc' => $this->t('Registra una solicitud SOAT y selecciona modo de pago.'),
-          'route' => 'rtm_core.service_request_add',
+          'route' => 'rtm_core.service_request_create',
           'params' => ['tipo' => 'soat'],
           'btn' => $this->t('Crear SOAT'),
         ],
         [
           'title' => $this->t('Solicitudes por pagar'),
           'desc' => $this->t('Paga en bloque tus solicitudes pendientes a 7 días.'),
-          'route' => 'rtm_core.requests_to_pay',
+          'route' => 'rtm_core.pending_requests_pay',
           'btn' => $this->t('Pagar pendientes'),
         ],
         [
@@ -146,14 +146,14 @@ final class RtmWelcomeController extends ControllerBase {
         [
           'title' => $this->t('Nueva solicitud RTM'),
           'desc' => $this->t('Crea una nueva solicitud RTM en Prepago o Pago a 7 días.'),
-          'route' => 'rtm_core.service_request_add',
+          'route' => 'rtm_core.service_request_create',
           'params' => ['tipo' => 'rtm'],
           'btn' => $this->t('Crear RTM'),
         ],
         [
           'title' => $this->t('Nueva solicitud SOAT'),
           'desc' => $this->t('Calcula la tarifa SOAT y genera la solicitud.'),
-          'route' => 'rtm_core.service_request_add',
+          'route' => 'rtm_core.service_request_create',
           'params' => ['tipo' => 'soat'],
           'btn' => $this->t('Crear SOAT'),
         ],
@@ -166,7 +166,7 @@ final class RtmWelcomeController extends ControllerBase {
         [
           'title' => $this->t('Solicitudes por pagar'),
           'desc' => $this->t('Selecciona solicitudes a 7 días y págalas en línea.'),
-          'route' => 'rtm_core.requests_to_pay',
+          'route' => 'rtm_core.pending_requests_pay',
           'btn' => $this->t('Ir a por pagar'),
         ],
       ];

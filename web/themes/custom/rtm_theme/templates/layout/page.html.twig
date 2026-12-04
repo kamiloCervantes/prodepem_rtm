@@ -3,60 +3,81 @@
     <button type="button" class="rtm-sidebar-toggle btn btn-outline-light btn-sm" aria-expanded="false" aria-controls="rtm-sidebar-nav">
       ☰ {{ 'Menú'|t }}
     </button>
-    <div class="rtm-brand fw-bold">PRODEPEM RTM &amp; SOAT</div>
+    <div class="rtm-brand fw-bold">PRODEPEM</div>
   </header>
 
   <div class="rtm-shell d-flex flex-grow-1">
-    <aside id="rtm-sidebar-nav" class="rtm-sidebar d-flex flex-column bg-white border-end p-3" aria-label="{{ 'Navegación principal'|t }}">
-      <div class="rtm-sidebar-header pb-3 mb-3 border-bottom">
-        <a href="{{ path('rtm_core.welcome') }}" class="text-decoration-none fw-bold fs-5 text-dark d-block">
-          PRODEPEM
+    <aside id="rtm-sidebar-nav" class="rtm-sidebar rtm-sidebar--dark d-flex flex-column" aria-label="{{ 'Navegación principal'|t }}">
+      <div class="rtm-sidebar-brand">
+        <a href="{{ path('rtm_core.welcome') }}" class="rtm-brand-link">
+          <span class="rtm-brand-mark">PR</span>
+          <span class="rtm-brand-text">PRODEPEM</span>
         </a>
-        <small class="text-muted">{{ 'Plataforma RTM & SOAT'|t }}</small>
       </div>
 
-      {% if rtm_main_menu %}
-        <nav class="rtm-nav flex-grow-1 mb-3">
-          {{ rtm_main_menu }}
-        </nav>
-      {% endif %}
-
-      {{ page.sidebar }}
+      <div class="rtm-sidebar-body flex-grow-1">
+        <div class="rtm-nav-section-label">{{ 'NAVEGACIÓN'|t }}</div>
+        {% if rtm_main_menu %}
+          <nav class="rtm-nav">
+            {{ rtm_main_menu }}
+          </nav>
+        {% endif %}
+        {{ page.sidebar }}
+      </div>
 
       {% if rtm_user_info.is_authenticated %}
-        <div class="rtm-sidebar-user mt-auto pt-3 border-top">
-          <div class="fw-semibold text-dark text-truncate" title="{{ rtm_user_info.display_name }}">
-            {{ rtm_user_info.display_name }}
+        <div class="rtm-sidebar-footer">
+          <div class="rtm-user-popover" id="rtm-user-popover" hidden>
+            <div class="rtm-user-popover-header">
+              <div class="fw-semibold text-dark text-truncate">{{ rtm_user_info.display_name }}</div>
+              {% if rtm_user_info.email %}
+                <div class="small text-muted text-truncate">{{ rtm_user_info.email }}</div>
+              {% endif %}
+            </div>
+            <div class="rtm-user-popover-actions">
+              <a href="{{ rtm_user_info.account_url }}" class="rtm-user-popover-item">
+                <span aria-hidden="true">👤</span>
+                <span>{{ 'Mi cuenta'|t }}</span>
+              </a>
+              <a href="{{ rtm_user_info.logout_url }}" class="rtm-user-popover-item rtm-user-popover-item--danger">
+                <span aria-hidden="true">↪</span>
+                <span>{{ 'Cerrar sesión'|t }}</span>
+              </a>
+            </div>
           </div>
-          <div class="small text-secondary mb-2">
-            <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle text-wrap text-start">
-              {{ rtm_user_info.role_label }}
+
+          <button type="button" class="rtm-user-trigger" aria-expanded="false" aria-controls="rtm-user-popover">
+            <span class="rtm-user-avatar">{{ rtm_user_info.initials }}</span>
+            <span class="rtm-user-meta">
+              <span class="rtm-user-name">{{ rtm_user_info.display_name }}</span>
+              <span class="rtm-user-role">{{ rtm_user_info.role_label }}</span>
             </span>
-          </div>
-          <div class="d-flex gap-2">
-            <a href="{{ rtm_user_info.account_url }}" class="btn btn-outline-secondary btn-sm flex-fill">
-              {{ 'Mi cuenta'|t }}
-            </a>
-            <a href="{{ rtm_user_info.logout_url }}" class="btn btn-outline-danger btn-sm flex-fill">
-              {{ 'Cerrar sesión'|t }}
-            </a>
-          </div>
+            <span class="rtm-user-chevron" aria-hidden="true">⌄</span>
+          </button>
         </div>
       {% endif %}
     </aside>
 
-    <main class="rtm-main flex-grow-1 p-4" role="main">
-      <div class="container-fluid px-0">
-        {{ page.breadcrumb }}
-        {{ page.highlighted }}
-        {{ page.content }}
-      </div>
-    </main>
-  </div>
+    <div class="rtm-content-column flex-grow-1 d-flex flex-column min-w-0">
+      {% if rtm_page_title %}
+        <div class="rtm-content-header">
+          <h1 class="rtm-content-title">{{ rtm_page_title }}</h1>
+        </div>
+      {% endif %}
 
-  {% if page.footer %}
-    <footer class="rtm-footer bg-white border-top py-2 px-4 small text-muted">
-      {{ page.footer }}
-    </footer>
-  {% endif %}
+      <main class="rtm-main flex-grow-1 p-4" role="main">
+        <div class="container-fluid px-0">
+          {{ page.breadcrumb }}
+          {{ page.highlighted }}
+          {{ page.content }}
+        </div>
+      </main>
+
+      {% if page.footer %}
+        <footer class="rtm-footer bg-white border-top py-2 px-4 small text-muted">
+          {{ page.footer }}
+        </footer>
+      {% endif %}
+    </div>
+  </div>
 </div>
