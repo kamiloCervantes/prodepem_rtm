@@ -47,6 +47,8 @@
   color: #cbd5e1;
   border-right: 1px solid #1e293b;
   position: relative;
+  overflow: visible;
+  z-index: 20;
 }
 
 .rtm-sidebar-brand {

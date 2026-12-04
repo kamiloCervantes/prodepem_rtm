@@ -1,6 +1,6 @@
 /**
  * @file
- * Mobile sidebar toggle for RTM Theme.
+ * Sidebar, password toggle, and user popover interactions for RTM Theme.
  */
 
 (function (Drupal, once) {
@@ -33,30 +33,40 @@
         });
         input.parentNode.insertBefore(toggle, input.nextSibling);
       });
-
-      once('rtm-user-popover', '.rtm-user-trigger', context).forEach(function (trigger) {
-        const popover = document.getElementById('rtm-user-popover');
-        if (!popover) {
-          return;
-        }
-        trigger.addEventListener('click', function (e) {
-          e.stopPropagation();
-          const isOpen = popover.classList.toggle('is-open');
-          trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        });
-        document.addEventListener('click', function (e) {
-          if (popover.classList.contains('is-open') && !popover.contains(e.target) && !trigger.contains(e.target)) {
-            popover.classList.remove('is-open');
-            trigger.setAttribute('aria-expanded', 'false');
-          }
-        });
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && popover.classList.contains('is-open')) {
-            popover.classList.remove('is-open');
-            trigger.setAttribute('aria-expanded', 'false');
-          }
-        });
-      });
     }
   };
 })(Drupal, once);
+
+// Direct event delegation for the user popover so it always works regardless of aggregation.
+document.addEventListener('click', function (e) {
+  const popover = document.getElementById('rtm-user-popover');
+  const trigger = document.querySelector('.rtm-user-trigger');
+  if (!popover || !trigger) {
+    return;
+  }
+
+  if (trigger.contains(e.target)) {
+    e.preventDefault();
+    e.stopPropagation();
+    const isOpen = popover.classList.toggle('is-open');
+    trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    return;
+  }
+
+  if (popover.classList.contains('is-open') && !popover.contains(e.target)) {
+    popover.classList.remove('is-open');
+    trigger.setAttribute('aria-expanded', 'false');
+  }
+});
+
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') {
+    return;
+  }
+  const popover = document.getElementById('rtm-user-popover');
+  const trigger = document.querySelector('.rtm-user-trigger');
+  if (popover && trigger && popover.classList.contains('is-open')) {
+    popover.classList.remove('is-open');
+    trigger.setAttribute('aria-expanded', 'false');
+  }
+});
