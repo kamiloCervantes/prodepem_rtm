@@ -96,7 +96,7 @@ final class LoginRedirectAndSecurityTest extends BrowserTestBase {
     $this->submitLoginForm((string) $distribuidor->getEmail(), 'TestPass123!');
     $this->assertSession()->addressEquals('/bienvenida');
     $this->assertSession()->pageTextContains('Distribuidor');
-    $this->assertSession()->pageTextContains('Cerrar sesión');
+    $this->assertSession()->pageTextContains('Salir');
     $this->drupalLogout();
 
     // 4. Colaborador lands on /bienvenida; ?destination= is respected.

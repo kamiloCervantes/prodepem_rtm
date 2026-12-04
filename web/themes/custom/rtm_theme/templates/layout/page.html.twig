@@ -27,7 +27,7 @@
 
       {% if rtm_user_info.is_authenticated %}
         <div class="rtm-sidebar-footer">
-          <div class="rtm-user-popover" id="rtm-user-popover" hidden>
+          <div class="rtm-user-popover" id="rtm-user-popover" role="menu">
             <div class="rtm-user-popover-header">
               <div class="fw-semibold text-dark text-truncate">{{ rtm_user_info.display_name }}</div>
               {% if rtm_user_info.email %}
@@ -35,13 +35,13 @@
               {% endif %}
             </div>
             <div class="rtm-user-popover-actions">
-              <a href="{{ rtm_user_info.account_url }}" class="rtm-user-popover-item">
+              <a href="{{ rtm_user_info.account_url }}" class="rtm-user-popover-item" role="menuitem">
                 <span aria-hidden="true">👤</span>
                 <span>{{ 'Mi cuenta'|t }}</span>
               </a>
-              <a href="{{ rtm_user_info.logout_url }}" class="rtm-user-popover-item rtm-user-popover-item--danger">
+              <a href="{{ rtm_user_info.logout_url }}" class="rtm-user-popover-item rtm-user-popover-item--danger" role="menuitem">
                 <span aria-hidden="true">↪</span>
-                <span>{{ 'Cerrar sesión'|t }}</span>
+                <span>{{ 'Salir'|t }}</span>
               </a>
             </div>
           </div>

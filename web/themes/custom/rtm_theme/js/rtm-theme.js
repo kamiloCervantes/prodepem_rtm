@@ -41,19 +41,18 @@
         }
         trigger.addEventListener('click', function (e) {
           e.stopPropagation();
-          const isHidden = popover.hasAttribute('hidden');
-          if (isHidden) {
-            popover.removeAttribute('hidden');
-            trigger.setAttribute('aria-expanded', 'true');
-          }
-          else {
-            popover.setAttribute('hidden', 'hidden');
+          const isOpen = popover.classList.toggle('is-open');
+          trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        document.addEventListener('click', function (e) {
+          if (popover.classList.contains('is-open') && !popover.contains(e.target) && !trigger.contains(e.target)) {
+            popover.classList.remove('is-open');
             trigger.setAttribute('aria-expanded', 'false');
           }
         });
-        document.addEventListener('click', function (e) {
-          if (!popover.hasAttribute('hidden') && !popover.contains(e.target) && !trigger.contains(e.target)) {
-            popover.setAttribute('hidden', 'hidden');
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && popover.classList.contains('is-open')) {
+            popover.classList.remove('is-open');
             trigger.setAttribute('aria-expanded', 'false');
           }
         });

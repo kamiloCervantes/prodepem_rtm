@@ -213,17 +213,30 @@
   font-size: 0.9rem;
 }
 
+.rtm-menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
 .rtm-user-popover {
+  display: none;
   position: absolute;
   bottom: calc(100% + 0.5rem);
   left: 0.75rem;
   right: 0.75rem;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #cbd5e1;
   border-radius: 0.75rem;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.25);
   z-index: 1050;
   overflow: hidden;
+}
+
+.rtm-user-popover.is-open {
+  display: block;
 }
 
 .rtm-user-popover-header {
@@ -274,6 +287,59 @@
   min-width: 0;
   padding: 1.5rem;
   background: #f8fafc;
+}
+
+/* High-contrast readable tables across all RTM views */
+.rtm-main table {
+  width: 100%;
+  background: #ffffff;
+  color: #0f172a;
+  border-collapse: collapse;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.rtm-main table thead th,
+.rtm-main table thead td {
+  background-color: #1e3a8a !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 2px solid #172554;
+  text-align: left;
+}
+
+.rtm-main table thead th a,
+.rtm-main table thead td a {
+  color: #ffffff !important;
+  text-decoration: underline;
+}
+
+.rtm-main table tbody tr {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+.rtm-main table tbody tr:nth-child(even) {
+  background-color: #f8fafc !important;
+}
+
+.rtm-main table tbody tr:hover {
+  background-color: #eff6ff !important;
+}
+
+.rtm-main table tbody td,
+.rtm-main table tbody th {
+  color: #0f172a !important;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+.rtm-main table tbody td a {
+  color: #1d4ed8;
+  font-weight: 500;
 }
 
 @media (max-width: 900px) {
