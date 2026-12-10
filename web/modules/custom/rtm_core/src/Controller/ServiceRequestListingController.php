@@ -6,6 +6,7 @@ namespace Drupal\rtm_core\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Url;
 use Drupal\rtm_core\Entity\PaymentModeInterface;
@@ -157,91 +158,17 @@ final class ServiceRequestListingController extends ControllerBase {
   private function loadTableData(array $filters, bool $isDistributor): array {
     $storage = $this->entityTypeManager()->getStorage('service_request');
 
-    $buildQuery = function (bool $isCount) use ($storage, $filters, $isDistributor) {
-      $query = $storage->getQuery()
-        ->accessCheck(TRUE)
-        ->addTag('service_request_access');
-
-      if ($filters['request_number'] !== '') {
-        $query->condition('request_number', $filters['request_number'], 'CONTAINS');
-      }
-      if ($filters['vehicle_plate'] !== '') {
-        $query->condition('vehicle_plate', $filters['vehicle_plate'], 'CONTAINS');
-      }
-      if ($filters['doc_number'] !== '') {
-        $query->condition('doc_number', $filters['doc_number'], 'CONTAINS');
-      }
-      if ($filters['type'] !== '') {
-        $query->condition('type', $filters['type']);
-      }
-      if ($filters['status'] !== '') {
-        $query->condition('status', $filters['status']);
-      }
-      if ($filters['payment_mode'] !== '') {
-        $query->condition('payment_mode', $filters['payment_mode']);
-      }
-      if ($isDistributor && $filters['cda_id'] !== '' && ctype_digit((string) $filters['cda_id'])) {
-        $query->condition('cda_id', (int) $filters['cda_id']);
-      }
-
-      $tz = new \DateTimeZone('America/Bogota');
-      if ($filters['created_from'] !== '') {
-        $fromDt = \DateTimeImmutable::createFromFormat('Y-m-d', (string) $filters['created_from'], $tz);
-        if ($fromDt instanceof \DateTimeImmutable) {
-          $query->condition('created', $fromDt->setTime(0, 0, 0)->getTimestamp(), '>=');
-        }
-      }
-      if ($filters['created_to'] !== '') {
-        $toDt = \DateTimeImmutable::createFromFormat('Y-m-d', (string) $filters['created_to'], $tz);
-        if ($toDt instanceof \DateTimeImmutable) {
-          $query->condition('created', $toDt->setTime(23, 59, 59)->getTimestamp(), '<=');
-        }
-      }
-
-      if ($filters['payment_number'] !== '') {
-        $paySelect = $this->database->select('payment_item', 'pi');
-        $paySelect->innerJoin('payment', 'p', 'p.id = pi.payment_id');
-        $paySelect->fields('pi', ['service_request_id']);
-        $paySelect->condition('p.payment_number', '%' . $this->database->escapeLike((string) $filters['payment_number']) . '%', 'LIKE');
-        $matchingIds = $paySelect->execute()->fetchCol();
-        $query->condition('id', $matchingIds !== [] ? $matchingIds : [0], 'IN');
-      }
-
-      if ($filters['has_balance']) {
-        $balSelect = $this->database->select('service_request', 'sr');
-        $balSelect->fields('sr', ['id']);
-        $balSelect->where('sr.amount > sr.paid_amount');
-        $balIds = $balSelect->execute()->fetchCol();
-        $query->condition('id', $balIds !== [] ? $balIds : [0], 'IN');
-      }
-
-      if ($filters['overdue']) {
-        $today = (new \DateTimeImmutable('now', $tz))->format('Y-m-d');
-        $orGroup = $query->orConditionGroup()
-          ->condition('status', ServiceRequestInterface::STATUS_VENCIDA)
-          ->condition(
-            $query->andConditionGroup()
-              ->condition('status', ServiceRequestInterface::STATUS_POR_PAGAR)
-              ->condition('due_date', $today, '<'),
-          );
-        $query->condition($orGroup);
-      }
-
-      if ($isCount) {
-        return $query->count();
-      }
-
-      $query->sort('created', 'DESC');
-      $query->sort('id', 'DESC');
-      return $query;
-    };
-
-    $total = (int) $buildQuery(TRUE)->execute();
+    $countQuery = $this->buildFilteredQuery($filters, $isDistributor);
+    $total = (int) $countQuery->count()->execute();
     $totalPages = max(1, (int) ceil($total / self::ITEMS_PER_PAGE));
     $page = min((int) $filters['page'], $totalPages - 1);
     $offset = $page * self::ITEMS_PER_PAGE;
 
-    $ids = $buildQuery(FALSE)->range($offset, self::ITEMS_PER_PAGE)->execute();
+    $listQuery = $this->buildFilteredQuery($filters, $isDistributor);
+    $listQuery->sort('created', 'DESC');
+    $listQuery->sort('id', 'DESC');
+    /** @var array<int|string> $ids */
+    $ids = $listQuery->range($offset, self::ITEMS_PER_PAGE)->execute();
     $entities = $ids !== [] ? $storage->loadMultiple($ids) : [];
 
     $paymentsByRequest = $this->loadPaymentsByRequest(array_keys($entities));
@@ -414,6 +341,87 @@ final class ServiceRequestListingController extends ControllerBase {
       $labels[(string) $mode->id()] = (string) $mode->label();
     }
     return $labels;
+  }
+
+  /**
+   * Builds a filtered, access-scoped EntityQuery for service_request.
+   *
+   * @param array<string, mixed> $filters
+   *   Sanitized filter values.
+   * @param bool $isDistributor
+   *   Whether the current user has global Distribuidor visibility.
+   */
+  private function buildFilteredQuery(array $filters, bool $isDistributor): QueryInterface {
+    $query = $this->entityTypeManager()->getStorage('service_request')->getQuery()
+      ->accessCheck(TRUE)
+      ->addTag('service_request_access');
+
+    if ($filters['request_number'] !== '') {
+      $query->condition('request_number', $filters['request_number'], 'CONTAINS');
+    }
+    if ($filters['vehicle_plate'] !== '') {
+      $query->condition('vehicle_plate', $filters['vehicle_plate'], 'CONTAINS');
+    }
+    if ($filters['doc_number'] !== '') {
+      $query->condition('doc_number', $filters['doc_number'], 'CONTAINS');
+    }
+    if ($filters['type'] !== '') {
+      $query->condition('type', $filters['type']);
+    }
+    if ($filters['status'] !== '') {
+      $query->condition('status', $filters['status']);
+    }
+    if ($filters['payment_mode'] !== '') {
+      $query->condition('payment_mode', $filters['payment_mode']);
+    }
+    if ($isDistributor && $filters['cda_id'] !== '' && ctype_digit((string) $filters['cda_id'])) {
+      $query->condition('cda_id', (int) $filters['cda_id']);
+    }
+
+    $tz = new \DateTimeZone('America/Bogota');
+    if ($filters['created_from'] !== '') {
+      $fromDt = \DateTimeImmutable::createFromFormat('Y-m-d', (string) $filters['created_from'], $tz);
+      if ($fromDt instanceof \DateTimeImmutable) {
+        $query->condition('created', $fromDt->setTime(0, 0, 0)->getTimestamp(), '>=');
+      }
+    }
+    if ($filters['created_to'] !== '') {
+      $toDt = \DateTimeImmutable::createFromFormat('Y-m-d', (string) $filters['created_to'], $tz);
+      if ($toDt instanceof \DateTimeImmutable) {
+        $query->condition('created', $toDt->setTime(23, 59, 59)->getTimestamp(), '<=');
+      }
+    }
+
+    if ($filters['payment_number'] !== '') {
+      $paySelect = $this->database->select('payment_item', 'pi');
+      $paySelect->innerJoin('payment', 'p', 'p.id = pi.payment_id');
+      $paySelect->fields('pi', ['service_request_id']);
+      $paySelect->condition('p.payment_number', '%' . $this->database->escapeLike((string) $filters['payment_number']) . '%', 'LIKE');
+      $matchingIds = $paySelect->execute()->fetchCol();
+      $query->condition('id', $matchingIds !== [] ? $matchingIds : [0], 'IN');
+    }
+
+    if ($filters['has_balance']) {
+      $balSelect = $this->database->select('service_request', 'sr');
+      $balSelect->fields('sr', ['id']);
+      $balSelect->where('sr.amount > sr.paid_amount');
+      $balIds = $balSelect->execute()->fetchCol();
+      $query->condition('id', $balIds !== [] ? $balIds : [0], 'IN');
+    }
+
+    if ($filters['overdue']) {
+      $today = (new \DateTimeImmutable('now', $tz))->format('Y-m-d');
+      $orGroup = $query->orConditionGroup()
+        ->condition('status', ServiceRequestInterface::STATUS_VENCIDA)
+        ->condition(
+          $query->andConditionGroup()
+            ->condition('status', ServiceRequestInterface::STATUS_POR_PAGAR)
+            ->condition('due_date', $today, '<'),
+        );
+      $query->condition($orGroup);
+    }
+
+    return $query;
   }
 
   /**
