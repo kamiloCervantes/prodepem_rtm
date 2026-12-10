@@ -221,8 +221,15 @@ rtm_core.rate_template:
 entity.service_request.collection:
   path: '/solicitudes'
   defaults:
-    _entity_list: 'service_request'
+    _controller: '\Drupal\rtm_core\Controller\ServiceRequestListingController::index'
     _title: 'Solicitudes de servicio'
+  requirements:
+    _permission: 'view own service_request+view any service_request'
+
+rtm_core.service_requests_ajax:
+  path: '/solicitudes/ajax'
+  defaults:
+    _controller: '\Drupal\rtm_core\Controller\ServiceRequestListingController::ajaxTable'
   requirements:
     _permission: 'view own service_request+view any service_request'
 

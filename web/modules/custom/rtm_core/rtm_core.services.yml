@@ -97,3 +97,8 @@ services:
       - '@rtm_core.notification'
     tags:
       - { name: event_subscriber }
+
+  rtm_core.route_subscriber:
+    class: Drupal\rtm_core\Routing\RtmRouteSubscriber
+    tags:
+      - { name: event_subscriber }

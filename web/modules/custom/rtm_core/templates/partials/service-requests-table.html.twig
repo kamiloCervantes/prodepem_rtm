@@ -1,0 +1,102 @@
+<div class="d-flex justify-content-between align-items-center mb-2 small text-muted">
+  <div>
+    {% if total > 0 %}
+      {{ 'Mostrando @from–@to de @total solicitudes'|t({'@from': pagination.from, '@to': pagination.to, '@total': total}) }}
+    {% else %}
+      {{ 'No se encontraron solicitudes con los filtros aplicados.'|t }}
+    {% endif %}
+  </div>
+</div>
+
+<div class="table-responsive shadow-sm rounded">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th>{{ 'N.º solicitud'|t }}</th>
+        <th>{{ 'Tipo'|t }}</th>
+        <th>{{ 'Placa'|t }}</th>
+        <th>{{ 'Titular'|t }}</th>
+        {% if is_distributor %}
+          <th>{{ 'CDA'|t }}</th>
+        {% endif %}
+        <th>{{ 'Modo de pago'|t }}</th>
+        <th>{{ 'Valor / Pagado / Saldo'|t }}</th>
+        <th>{{ 'Estado'|t }}</th>
+        <th>{{ 'Fecha límite'|t }}</th>
+        <th>{{ 'Pagos asociados'|t }}</th>
+        <th>{{ 'Creada'|t }}</th>
+        <th>{{ 'Acciones'|t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if rows is empty %}
+        <tr>
+          <td colspan="{{ is_distributor ? 12 : 11 }}" class="text-center py-4 text-muted">
+            {{ 'No hay solicitudes para mostrar.'|t }}
+          </td>
+        </tr>
+      {% else %}
+        {% for row in rows %}
+          <tr>
+            <td>
+              <a href="{{ row.url }}" class="fw-semibold text-decoration-none">{{ row.request_number }}</a>
+            </td>
+            <td><span class="badge bg-light text-dark border">{{ row.type }}</span></td>
+            <td class="fw-semibold">{{ row.vehicle_plate }}</td>
+            <td>
+              <div>{{ row.holder_name }}</div>
+              {% if row.doc_number %}
+                <small class="text-muted">{{ row.doc_number }}</small>
+              {% endif %}
+            </td>
+            {% if is_distributor %}
+              <td>{{ row.cda_name }}</td>
+            {% endif %}
+            <td>{{ row.payment_mode }}</td>
+            <td class="text-nowrap">
+              <div class="fw-semibold">{{ row.amount }}</div>
+              <small class="text-muted">{{ 'Pagado:'|t }} {{ row.paid_amount }} · {{ 'Saldo:'|t }} {{ row.balance }}</small>
+            </td>
+            <td>
+              <span class="rtm-badge rtm-badge--{{ row.status }}">{{ row.status_label }}</span>
+            </td>
+            <td class="text-nowrap">{{ row.due_date }}</td>
+            <td>
+              {% if row.payments is empty %}
+                —
+              {% else %}
+                {% for pay in row.payments %}
+                  <a href="{{ pay.url }}" class="badge bg-info-subtle text-info-emphasis text-decoration-none me-1">{{ pay.number }}</a>
+                {% endfor %}
+              {% endif %}
+            </td>
+            <td class="text-nowrap small">{{ row.created }}</td>
+            <td>
+              <div class="d-flex flex-wrap gap-1">
+                {% for act in row.actions %}
+                  <a href="{{ act.url }}" class="btn btn-sm {{ act.class }}">{{ act.label }}</a>
+                {% endfor %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+{% if pagination.total_pages > 1 %}
+  <nav aria-label="{{ 'Paginación de solicitudes'|t }}" class="mt-3">
+    <ul class="pagination pagination-sm justify-content-end mb-0">
+      <li class="page-item{{ not pagination.has_prev ? ' disabled' }}">
+        <a class="page-link rtm-page-link" href="?page={{ pagination.prev_page }}" data-page="{{ pagination.prev_page }}">{{ 'Anterior'|t }}</a>
+      </li>
+      <li class="page-item disabled">
+        <span class="page-link">{{ 'Página @cur de @tot'|t({'@cur': pagination.current + 1, '@tot': pagination.total_pages}) }}</span>
+      </li>
+      <li class="page-item{{ not pagination.has_next ? ' disabled' }}">
+        <a class="page-link rtm-page-link" href="?page={{ pagination.next_page }}" data-page="{{ pagination.next_page }}">{{ 'Siguiente'|t }}</a>
+      </li>
+    </ul>
+  </nav>
+{% endif %}

@@ -74,4 +74,84 @@
       trigger.setAttribute('aria-expanded', 'false');
     }
   });
+
+  // AJAX filtering & pagination for /solicitudes Twig listing.
+  (function () {
+    const pageWrap = document.querySelector('.rtm-requests-page');
+    const filterForm = document.getElementById('rtm-requests-filter-form');
+    const tableContainer = document.getElementById('rtm-requests-table-container');
+    if (!pageWrap || !filterForm || !tableContainer) {
+      return;
+    }
+
+    const ajaxUrl = pageWrap.getAttribute('data-ajax-url');
+    if (!ajaxUrl) {
+      return;
+    }
+
+    function loadRequests(pageIndex) {
+      const params = new URLSearchParams(new FormData(filterForm));
+      if (typeof pageIndex === 'number' && pageIndex > 0) {
+        params.set('page', String(pageIndex));
+      }
+      const query = params.toString();
+      const targetUrl = query ? ajaxUrl + '?' + query : ajaxUrl;
+
+      tableContainer.style.opacity = '0.55';
+      fetch(targetUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (resp) { return resp.json(); })
+        .then(function (data) {
+          if (data && typeof data.html === 'string') {
+            tableContainer.innerHTML = data.html;
+          }
+          const newUrl = window.location.pathname + (query ? '?' + query : '');
+          window.history.replaceState({}, '', newUrl);
+          document.querySelectorAll('.rtm-export-link').forEach(function (link) {
+            const base = link.getAttribute('data-base-url');
+            if (base) {
+              link.setAttribute('href', query ? base + '?' + query : base);
+            }
+          });
+        })
+        .finally(function () {
+          tableContainer.style.opacity = '1';
+        });
+    }
+
+    filterForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      loadRequests(0);
+    });
+
+    filterForm.querySelectorAll('select, input[type="checkbox"], input[type="date"]').forEach(function (el) {
+      el.addEventListener('change', function () {
+        loadRequests(0);
+      });
+    });
+
+    const resetBtn = document.getElementById('rtm-requests-reset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        filterForm.reset();
+        filterForm.querySelectorAll('input[type="text"], input[type="date"]').forEach(function (inp) {
+          inp.value = '';
+        });
+        loadRequests(0);
+      });
+    }
+
+    tableContainer.addEventListener('click', function (e) {
+      const link = e.target.closest('.rtm-page-link');
+      if (!link) {
+        return;
+      }
+      e.preventDefault();
+      const parent = link.closest('.page-item');
+      if (parent && parent.classList.contains('disabled')) {
+        return;
+      }
+      const page = parseInt(link.getAttribute('data-page') || '0', 10);
+      loadRequests(isNaN(page) ? 0 : page);
+    });
+  })();
 })();

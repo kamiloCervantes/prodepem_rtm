@@ -504,6 +504,33 @@ function rtm_core_theme(): array {
       ],
       'template' => 'email/rtm-email',
     ],
+    'rtm_service_requests_listing' => [
+      'variables' => [
+        'is_distributor' => FALSE,
+        'can_create_rtm' => FALSE,
+        'can_create_soat' => FALSE,
+        'create_rtm_url' => '',
+        'create_soat_url' => '',
+        'ajax_url' => '',
+        'export_csv_url' => '',
+        'export_xlsx_url' => '',
+        'filters' => [],
+        'statuses' => [],
+        'payment_modes' => [],
+        'cdas' => [],
+        'table' => [],
+      ],
+      'template' => 'service-requests-listing',
+    ],
+    'rtm_service_requests_table' => [
+      'variables' => [
+        'rows' => [],
+        'is_distributor' => FALSE,
+        'pagination' => [],
+        'total' => 0,
+      ],
+      'template' => 'partials/service-requests-table',
+    ],
   ];
 }
 

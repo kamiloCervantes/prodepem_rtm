@@ -1,0 +1,119 @@
+<div class="rtm-requests-page" data-ajax-url="{{ ajax_url }}">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-2">
+      {% if can_create_rtm %}
+        <a href="{{ create_rtm_url }}" class="btn btn-primary btn-sm">
+          + {{ 'Nueva solicitud RTM'|t }}
+        </a>
+      {% endif %}
+      {% if can_create_soat %}
+        <a href="{{ create_soat_url }}" class="btn btn-outline-primary btn-sm">
+          + {{ 'Nueva solicitud SOAT'|t }}
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      {% if export_csv_url %}
+        <a href="{{ export_csv_url }}" data-base-url="{{ export_csv_url|split('?')[0] }}" class="btn btn-outline-secondary btn-sm rtm-export-link">
+          {{ 'Exportar CSV'|t }}
+        </a>
+      {% endif %}
+      {% if export_xlsx_url %}
+        <a href="{{ export_xlsx_url }}" data-base-url="{{ export_xlsx_url|split('?')[0] }}" class="btn btn-outline-success btn-sm rtm-export-link">
+          {{ 'Exportar XLSX'|t }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <form id="rtm-requests-filter-form" method="get" action="{{ path('entity.service_request.collection') }}" class="card shadow-sm border-0 mb-3">
+    <div class="card-body">
+      <div class="row g-2 align-items-end">
+        <div class="col-sm-6 col-md-3 col-lg-2">
+          <label for="filter-request-number" class="form-label small fw-semibold mb-1">{{ 'N.º solicitud'|t }}</label>
+          <input type="text" id="filter-request-number" name="request_number" value="{{ filters.request_number }}" class="form-control form-control-sm" placeholder="RTM-2026-..." />
+        </div>
+        <div class="col-sm-6 col-md-2 col-lg-2">
+          <label for="filter-plate" class="form-label small fw-semibold mb-1">{{ 'Placa'|t }}</label>
+          <input type="text" id="filter-plate" name="vehicle_plate" value="{{ filters.vehicle_plate }}" class="form-control form-control-sm" placeholder="ABC123" />
+        </div>
+        <div class="col-sm-6 col-md-3 col-lg-2">
+          <label for="filter-doc" class="form-label small fw-semibold mb-1">{{ 'Documento'|t }}</label>
+          <input type="text" id="filter-doc" name="doc_number" value="{{ filters.doc_number }}" class="form-control form-control-sm" />
+        </div>
+        <div class="col-sm-6 col-md-2 col-lg-2">
+          <label for="filter-type" class="form-label small fw-semibold mb-1">{{ 'Tipo'|t }}</label>
+          <select id="filter-type" name="type" class="form-select form-select-sm">
+            <option value="">{{ 'Todos'|t }}</option>
+            <option value="rtm"{{ filters.type == 'rtm' ? ' selected' }}>RTM</option>
+            <option value="soat"{{ filters.type == 'soat' ? ' selected' }}>SOAT</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-md-2 col-lg-2">
+          <label for="filter-status" class="form-label small fw-semibold mb-1">{{ 'Estado'|t }}</label>
+          <select id="filter-status" name="status" class="form-select form-select-sm">
+            <option value="">{{ 'Todos'|t }}</option>
+            {% for key, label in statuses %}
+              <option value="{{ key }}"{{ filters.status == key ? ' selected' }}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-6 col-md-3 col-lg-2">
+          <label for="filter-mode" class="form-label small fw-semibold mb-1">{{ 'Modo de pago'|t }}</label>
+          <select id="filter-mode" name="payment_mode" class="form-select form-select-sm">
+            <option value="">{{ 'Todos'|t }}</option>
+            {% for key, label in payment_modes %}
+              <option value="{{ key }}"{{ filters.payment_mode == key ? ' selected' }}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-sm-6 col-md-3 col-lg-2">
+          <label for="filter-payment-num" class="form-label small fw-semibold mb-1">{{ 'N.º pago'|t }}</label>
+          <input type="text" id="filter-payment-num" name="payment_number" value="{{ filters.payment_number }}" class="form-control form-control-sm" placeholder="PAG-2026-..." />
+        </div>
+        <div class="col-sm-6 col-md-2 col-lg-2">
+          <label for="filter-from" class="form-label small fw-semibold mb-1">{{ 'Desde'|t }}</label>
+          <input type="date" id="filter-from" name="created_from" value="{{ filters.created_from }}" class="form-control form-control-sm" />
+        </div>
+        <div class="col-sm-6 col-md-2 col-lg-2">
+          <label for="filter-to" class="form-label small fw-semibold mb-1">{{ 'Hasta'|t }}</label>
+          <input type="date" id="filter-to" name="created_to" value="{{ filters.created_to }}" class="form-control form-control-sm" />
+        </div>
+
+        {% if is_distributor %}
+          <div class="col-sm-6 col-md-3 col-lg-2">
+            <label for="filter-cda" class="form-label small fw-semibold mb-1">{{ 'CDA'|t }}</label>
+            <select id="filter-cda" name="cda_id" class="form-select form-select-sm">
+              <option value="">{{ 'Todas'|t }}</option>
+              {% for id, name in cdas %}
+                <option value="{{ id }}"{{ filters.cda_id == id ~ '' ? ' selected' }}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+
+        <div class="col-auto d-flex align-items-center gap-3 pt-2">
+          <div class="form-check mb-0">
+            <input type="checkbox" id="filter-balance" name="has_balance" value="1" class="form-check-input"{{ filters.has_balance ? ' checked' }} />
+            <label for="filter-balance" class="form-check-label small">{{ 'Solo con saldo'|t }}</label>
+          </div>
+          <div class="form-check mb-0">
+            <input type="checkbox" id="filter-overdue" name="overdue" value="1" class="form-check-input"{{ filters.overdue ? ' checked' }} />
+            <label for="filter-overdue" class="form-check-label small">{{ 'Vencidas'|t }}</label>
+          </div>
+        </div>
+
+        <div class="col-auto ms-auto d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm">{{ 'Filtrar'|t }}</button>
+          <button type="button" id="rtm-requests-reset" class="btn btn-outline-secondary btn-sm">{{ 'Limpiar'|t }}</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div id="rtm-requests-table-container">
+    {{ table }}
+  </div>
+</div>
