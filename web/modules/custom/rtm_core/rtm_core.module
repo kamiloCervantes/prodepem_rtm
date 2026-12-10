@@ -338,6 +338,28 @@ function rtm_core_views_pre_build(ViewExecutable $view): void {
   $account = \Drupal::currentUser();
   $viewId = $view->id();
 
+  if (in_array($viewId, [
+    'service_requests',
+    'service_requests_to_pay',
+    'payments',
+    'request_payments',
+    'payment_requests',
+    'rtm_cda_admin',
+    'cda_users',
+  ], TRUE)) {
+    foreach ($view->field as $fieldHandler) {
+      if (!is_array($fieldHandler->options['alter'] ?? NULL)) {
+        $fieldHandler->options['alter'] = [];
+      }
+      if (!isset($fieldHandler->options['empty'])) {
+        $fieldHandler->options['empty'] = '';
+      }
+      if (!isset($fieldHandler->options['empty_zero'])) {
+        $fieldHandler->options['empty_zero'] = FALSE;
+      }
+    }
+  }
+
   if ($viewId === 'service_requests' && !$account->hasPermission('view any service_request')) {
     foreach (['cda_id', 'uid'] as $restricted) {
       $view->removeHandler($view->current_display, 'field', $restricted);
