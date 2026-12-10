@@ -300,6 +300,58 @@
   background: #f8fafc;
 }
 
+/* Local action buttons side-by-side (e.g. Nueva solicitud RTM / SOAT) */
+.rtm-main ul.action-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+.rtm-main ul.action-links li {
+  margin: 0;
+}
+
+.rtm-main ul.action-links a.button {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.375rem;
+  background: #1e3a8a;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.88rem;
+  border: 0;
+}
+
+.rtm-main ul.action-links a.button:hover {
+  background: #1d4ed8;
+}
+
+/* Views exposed filters layout */
+.rtm-main .views-exposed-form {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.rtm-main .views-exposed-form .form--inline,
+.rtm-main .views-exposed-form .bef-exposed-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.rtm-main .views-exposed-form .form-item {
+  margin: 0;
+}
+
 /* High-contrast readable tables across all RTM views */
 .rtm-main table {
   width: 100%;

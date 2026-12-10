@@ -47,6 +47,7 @@ final class ServiceRequestListBuilder extends EntityListBuilder {
     $query = $this->getStorage()->getQuery()
       ->accessCheck(TRUE)
       ->addTag('service_request_access')
+      ->sort('created', 'DESC')
       ->sort('id', 'DESC');
 
     if ($this->limit) {
