@@ -360,8 +360,16 @@ function rtm_core_views_pre_build(ViewExecutable $view): void {
  */
 function rtm_core_form_user_login_form_alter(array &$form, FormStateInterface $form_state): void {
   if (isset($form['name']) && is_array($form['name'])) {
+    // Asegurar campo de texto para permitir tanto usuario como correo.
+    $form['name']['#type'] = 'textfield';
     $form['name']['#title'] = t('Correo o usuario');
     $form['name']['#description'] = '';
+    if (isset($form['name']['#element_validate']) && is_array($form['name']['#element_validate'])) {
+      $form['name']['#element_validate'] = array_values(array_diff(
+        $form['name']['#element_validate'],
+        ['email_registration_user_login_validate'],
+      ));
+    }
   }
   if (isset($form['pass']) && is_array($form['pass'])) {
     $form['pass']['#title'] = t('Contraseña');
