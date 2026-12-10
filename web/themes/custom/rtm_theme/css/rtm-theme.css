@@ -564,17 +564,37 @@
 
 .rtm-password-wrap {
   position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.rtm-password-wrap input[type="password"],
+.rtm-password-wrap input[type="text"] {
+  padding-right: 2.75rem;
 }
 
 .rtm-password-toggle {
-  margin-top: 0.4rem;
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
   background: transparent;
-  border: 1px solid #94a3b8;
+  border: 0;
   border-radius: 0.25rem;
-  color: #1e293b;
-  font-size: 0.82rem;
-  padding: 0.25rem 0.6rem;
+  color: #475569;
   cursor: pointer;
+}
+
+.rtm-password-toggle:hover {
+  color: #0f172a;
+  background: #f1f5f9;
 }
 
 .rtm-auth-links {
