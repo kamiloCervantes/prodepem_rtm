@@ -332,7 +332,7 @@ function prodepem_solicitudes_rtm_form_alter(&$form, FormStateInterface $form_st
     // Pre-llenar datos del tomador según corresponda (PRODEPEM o ASPU).
     if ($is_prode_form) {
       $tomador_data = [
-        'tomador' => 'PROTECCIÓN PARA EL DESARROLLO ESTUDIANTIL, PERSONAL Y EMPRESARIAL LTDA.',
+        'tomador' => 'PRODEPEM LTDA',
         'c_c_nit' => '900889074-5',
         'nit_tomador' => '900889074-5',
         'direccion' => 'Calle 24 # 6-59',
@@ -571,7 +571,7 @@ function prodepem_solicitudes_rtm_webform_submission_presave(WebformSubmissionIn
 
   // Formulario Equidad Seguros PRODEPEM: Asignar tomador PRODEPEM
   if ($webform_id === 'formulario_equidad_seguros_prode') {
-    $data['tomador'] = 'PROTECCIÓN PARA EL DESARROLLO ESTUDIANTIL, PERSONAL Y EMPRESARIAL LTDA.';
+    $data['tomador'] = 'PRODEPEM LTDA';
     $data['c_c_nit'] = '900889074-5';
     $data['nit_tomador'] = '900889074-5';
     $data['direccion'] = 'Calle 24 # 6-59';

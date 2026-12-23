@@ -196,7 +196,7 @@ class AdminController extends ControllerBase
       $tomador_text = mb_strtolower((string) ($raw_data['tomador'] ?? ''));
 
       if ($webform_id === 'formulario_equidad_seguros_prode' || strpos($tomador_text, 'prodepem') !== FALSE) {
-        $default_tomador = 'PROTECCIÓN PARA EL DESARROLLO ESTUDIANTIL, PERSONAL Y EMPRESARIAL LTDA.';
+        $default_tomador = 'PRODEPEM LTDA';
         $default_nit = '900889074-5';
         $default_dir = 'Calle 24 # 6-59';
         $default_ciudad = 'Montería';

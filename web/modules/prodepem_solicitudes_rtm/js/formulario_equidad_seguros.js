@@ -485,7 +485,7 @@
 
       if (isProdeForm) {
         const prodepemFields = {
-          'tomador': 'PROTECCIÓN PARA EL DESARROLLO ESTUDIANTIL, PERSONAL Y EMPRESARIAL LTDA.',
+          'tomador': 'PRODEPEM LTDA',
           'c_c_nit': '900889074-5',
           'nit_tomador': '900889074-5',
           'direccion': 'Calle 24 # 6-59',

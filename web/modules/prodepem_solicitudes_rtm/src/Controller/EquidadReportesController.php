@@ -1842,7 +1842,7 @@ class EquidadReportesController extends ControllerBase
     $tomador_text = mb_strtolower((string) ($raw['tomador'] ?? ''));
 
     if ($webform_id === 'formulario_equidad_seguros_prode' || strpos($tomador_text, 'prodepem') !== FALSE) {
-      $tomador_nombre = 'PROTECCIÓN PARA EL DESARROLLO ESTUDIANTIL, PERSONAL Y EMPRESARIAL LTDA.';
+      $tomador_nombre = 'PRODEPEM LTDA';
       $tomador_nit = '900889074-5';
       $tomador_dir = 'Calle 24 # 6-59';
       $tomador_ciudad = 'Montería';
