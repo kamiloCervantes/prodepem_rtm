@@ -16,12 +16,14 @@ use Dompdf\Options;
 /**
  * Returns responses for prodepem_solicitudes_rtm routes.
  */
-class AdminController extends ControllerBase {
+class AdminController extends ControllerBase
+{
 
   /**
    * Builds the dashboard page.
    */
-  public function dashboard() {
+  public function dashboard()
+  {
     return [
       '#theme' => 'prodepem_rtm_dashboard',
       '#title' => $this->t('RTM Admin Dashboard'),
@@ -31,7 +33,8 @@ class AdminController extends ControllerBase {
   /**
    * Generates a PDF from a Twig template using webform submission data.
    */
-  public function generarPdfDesdePlantilla($sid) {
+  public function generarPdfDesdePlantilla($sid)
+  {
     \Drupal::logger('prodepem_solicitudes_rtm')->debug('Accediendo a generar PDF para SID: @sid', ['@sid' => $sid]);
     try {
       $webform_submission = WebformSubmission::load($sid);
@@ -43,7 +46,7 @@ class AdminController extends ControllerBase {
 
       // 1. Obtener datos de la sumisión
       $data = $webform_submission->getData();
-      
+
       // Resolver etiquetas de taxonomía para mejorar la visualización en el PDF
       $taxonomy_fields = ['cda', 'entidad_convenio', 'departamento', 'ubicacion_cda'];
       foreach ($taxonomy_fields as $field) {
@@ -73,7 +76,7 @@ class AdminController extends ControllerBase {
         $logo_data = base64_encode(file_get_contents($logo_path));
         $logo_uri = 'data:image/jpeg;base64,' . $logo_data;
       }
-      
+
       $render_array = [
         '#theme' => 'prodepem_rtm_pdf_template',
         '#data' => $data,
@@ -130,7 +133,8 @@ class AdminController extends ControllerBase {
    * @return \Symfony\Component\HttpFoundation\Response|array
    *   Respuesta binaria con el PDF descargable o arreglo de render con mensaje de error.
    */
-  public function generarPdfSeguroVida($sid) {
+  public function generarPdfSeguroVida($sid)
+  {
     \Drupal::logger('prodepem_solicitudes_rtm')->debug('Accediendo a generar PDF Seguro de Vida para SID: @sid', ['@sid' => $sid]);
     try {
       $webform_submission = WebformSubmission::load($sid);
@@ -192,13 +196,12 @@ class AdminController extends ControllerBase {
       $tomador_text = mb_strtolower((string) ($raw_data['tomador'] ?? ''));
 
       if ($webform_id === 'formulario_equidad_seguros_prode' || strpos($tomador_text, 'prodepem') !== FALSE) {
-        $default_tomador = 'PRODEPEM S.A.S';
-        $default_nit = '900.582.164-1';
-        $default_dir = 'Cra 6 # 77-305';
+        $default_tomador = 'PROTECCIÓN PARA EL DESARROLLO ESTUDIANTIL, PERSONAL Y EMPRESARIAL LTDA.';
+        $default_nit = '900889074-5';
+        $default_dir = 'Calle 24 # 6-59';
         $default_ciudad = 'Montería';
-        $default_tel = '3242560489';
-      }
-      else {
+        $default_tel = '3148032274';
+      } else {
         $is_foneducor = ($selector === '1' || strpos($tomador_text, 'fondo') !== FALSE || strpos($tomador_text, 'cordoba') !== FALSE || strpos($tomador_text, 'foneducor') !== FALSE);
         $is_aspu = ($selector === '2' || strpos($tomador_text, 'aspu') !== FALSE || strpos($tomador_text, 'sindical') !== FALSE || !$is_foneducor);
 
@@ -240,8 +243,7 @@ class AdminController extends ControllerBase {
         if (!empty($apellido)) {
           $nombre_completo = trim($nombre_completo . ' ' . $apellido);
         }
-      }
-      else {
+      } else {
         $nombres = $raw_data['nombres'] ?? $raw_data['nombre'] ?? trim(($raw_data['primer_nombre'] ?? '') . ' ' . ($raw_data['segundo_nombre'] ?? ''));
         $apellidos = !empty($apellido) ? $apellido : ($raw_data['apellidos'] ?? $raw_data['primer_apellido'] ?? trim(($raw_data['primer_apellido'] ?? '') . ' ' . ($raw_data['segundo_apellido'] ?? '')));
         $nombre_completo = trim($nombres . ' ' . $apellidos);
@@ -394,9 +396,18 @@ class AdminController extends ControllerBase {
       // F. Fechas y Firmas.
       $created_time = $webform_submission->getCreatedTime() ?: time();
       $meses = [
-        '01' => 'Enero', '02' => 'Febrero', '03' => 'Marzo', '04' => 'Abril',
-        '05' => 'Mayo', '06' => 'Junio', '07' => 'Julio', '08' => 'Agosto',
-        '09' => 'Septiembre', '10' => 'Octubre', '11' => 'Noviembre', '12' => 'Diciembre',
+        '01' => 'Enero',
+        '02' => 'Febrero',
+        '03' => 'Marzo',
+        '04' => 'Abril',
+        '05' => 'Mayo',
+        '06' => 'Junio',
+        '07' => 'Julio',
+        '08' => 'Agosto',
+        '09' => 'Septiembre',
+        '10' => 'Octubre',
+        '11' => 'Noviembre',
+        '12' => 'Diciembre',
       ];
       $mes_num = date('m', $created_time);
       $data['dia_firma'] = $raw_data['dia_firma'] ?? date('d', $created_time);
@@ -413,12 +424,10 @@ class AdminController extends ControllerBase {
       if (file_exists($equidad_logo_jpg)) {
         $logo_data = base64_encode(file_get_contents($equidad_logo_jpg));
         $logo_uri = 'data:image/jpeg;base64,' . $logo_data;
-      }
-      elseif (file_exists($equidad_logo_png)) {
+      } elseif (file_exists($equidad_logo_png)) {
         $logo_data = base64_encode(file_get_contents($equidad_logo_png));
         $logo_uri = 'data:image/png;base64,' . $logo_data;
-      }
-      else {
+      } else {
         $prodepem_logo = \Drupal::root() . '/sites/default/files/2026-01/prodepem.jpg';
         if (file_exists($prodepem_logo)) {
           $logo_data = base64_encode(file_get_contents($prodepem_logo));
@@ -433,8 +442,7 @@ class AdminController extends ControllerBase {
       if (file_exists($vigilado_jpg)) {
         $vigilado_data = base64_encode(file_get_contents($vigilado_jpg));
         $vigilado_uri = 'data:image/jpeg;base64,' . $vigilado_data;
-      }
-      elseif (file_exists($vigilado_png)) {
+      } elseif (file_exists($vigilado_png)) {
         $vigilado_data = base64_encode(file_get_contents($vigilado_png));
         $vigilado_uri = 'data:image/png;base64,' . $vigilado_data;
       }

@@ -571,7 +571,7 @@ function prodepem_solicitudes_rtm_webform_submission_presave(WebformSubmissionIn
 
   // Formulario Equidad Seguros PRODEPEM: Asignar tomador PRODEPEM
   if ($webform_id === 'formulario_equidad_seguros_prode') {
-    $data['tomador'] = 'PRODEPEM S.A.S';
+    $data['tomador'] = ' ';
     $data['c_c_nit'] = '900.582.164-1';
     $data['nit_tomador'] = '900.582.164-1';
     $data['direccion'] = 'Cra 6 # 77-305';

@@ -15,12 +15,14 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 /**
  * Controller for Reportes de Equidad Seguros (ASPU & FONEDUCOR).
  */
-class EquidadReportesController extends ControllerBase {
+class EquidadReportesController extends ControllerBase
+{
 
   /**
    * Vista general / Landing de la sección Reportes de Equidad Seguros.
    */
-  public function index() {
+  public function index()
+  {
     $stats = $this->obtenerEstadisticas();
 
     return [
@@ -38,21 +40,24 @@ class EquidadReportesController extends ControllerBase {
   /**
    * Reporte 1: ASPU - Solicitudes de Seguro de Vida.
    */
-  public function reporteAspu(Request $request) {
+  public function reporteAspu(Request $request)
+  {
     return $this->generarVistaReporte('aspu', 'vida', $request);
   }
 
   /**
    * Reporte ASPU - Boletas de Rifa (campos: c_c, numero_de_rifa_1, numero_de_rifa_2).
    */
-  public function reporteAspuRifas(Request $request) {
+  public function reporteAspuRifas(Request $request)
+  {
     return $this->generarVistaReporte('aspu', 'rifas', $request);
   }
 
   /**
    * Reporte ASPU - Conteo y consolidado de condiciones de salud.
    */
-  public function reporteAspuCondicionesSalud(Request $request) {
+  public function reporteAspuCondicionesSalud(Request $request)
+  {
     $search = trim((string) $request->query->get('search', ''));
     $fecha_desde = trim((string) $request->query->get('fecha_desde', ''));
     $fecha_hasta = trim((string) $request->query->get('fecha_hasta', ''));
@@ -132,56 +137,64 @@ class EquidadReportesController extends ControllerBase {
   /**
    * Reporte PRODEPEM - Solicitudes de Seguro de Vida.
    */
-  public function reporteProdepem(Request $request) {
+  public function reporteProdepem(Request $request)
+  {
     return $this->generarVistaReporte('prodepem', 'vida', $request);
   }
 
   /**
    * Reporte PRODEPEM - Datos Complementarios (Seguros adicionales y Rifa).
    */
-  public function reporteProdepemAdicionales(Request $request) {
+  public function reporteProdepemAdicionales(Request $request)
+  {
     return $this->generarVistaReporte('prodepem', 'adicionales', $request);
   }
 
   /**
    * Reporte PRODEPEM - Boletas de Rifa.
    */
-  public function reporteProdepemRifas(Request $request) {
+  public function reporteProdepemRifas(Request $request)
+  {
     return $this->generarVistaReporte('prodepem', 'rifas', $request);
   }
 
   /**
    * Reporte de Boletas de Rifa (compatibilidad con ruta anterior).
    */
-  public function reporteRifas(Request $request) {
+  public function reporteRifas(Request $request)
+  {
     return $this->generarVistaReporte('aspu', 'rifas', $request);
   }
 
   /**
    * Reporte 2: FONEDUCOR - Solicitudes de Seguro de Vida.
    */
-  public function reporteFoneducor(Request $request) {
+  public function reporteFoneducor(Request $request)
+  {
     return $this->generarVistaReporte('foneducor', 'vida', $request);
   }
 
   /**
    * Reporte 3: ASPU - Datos Adicionales (Seguros adicionales y Rifa).
    */
-  public function reporteAspuAdicionales(Request $request) {
+  public function reporteAspuAdicionales(Request $request)
+  {
     return $this->generarVistaReporte('aspu', 'adicionales', $request);
   }
 
   /**
    * Reporte 4: FONEDUCOR - Datos Adicionales (Seguros adicionales y Rifa).
    */
-  public function reporteFoneducorAdicionales(Request $request) {
+  public function reporteFoneducorAdicionales(Request $request)
+  {
     return $this->generarVistaReporte('foneducor', 'adicionales', $request);
   }
 
   /**
    * Genera el render array para cualquiera de los 4 reportes con filtros y buscador.
    */
-  protected function generarVistaReporte($tomador, $tipo, Request $request) {
+  protected function generarVistaReporte($tomador, $tipo, Request $request)
+  {
     $search = trim((string) $request->query->get('search', ''));
     $fecha_desde = trim((string) $request->query->get('fecha_desde', ''));
     $fecha_hasta = trim((string) $request->query->get('fecha_hasta', ''));
@@ -252,17 +265,13 @@ class EquidadReportesController extends ControllerBase {
     if (!empty($condicion)) {
       if ($condicion === 'mayor_71') {
         $filtro_condicion_label = 'Personas con más de 71 años';
-      }
-      elseif ($condicion === 'sobrepeso') {
+      } elseif ($condicion === 'sobrepeso') {
         $filtro_condicion_label = 'Sobrepeso (declarado o registrado)';
-      }
-      elseif ($condicion === 'obesidad_imc30') {
+      } elseif ($condicion === 'obesidad_imc30') {
         $filtro_condicion_label = 'Obesidad con IMC > 30';
-      }
-      elseif ($condicion === 'hipertension_arterial') {
+      } elseif ($condicion === 'hipertension_arterial') {
         $filtro_condicion_label = 'Hipertensión arterial';
-      }
-      else {
+      } else {
         $def_salud = self::getDefinicionCamposSalud();
         $filtro_condicion_label = $def_salud[$condicion]['titulo'] ?? $condicion;
       }
@@ -326,8 +335,7 @@ class EquidadReportesController extends ControllerBase {
           'is_ellipsis' => FALSE,
         ];
       }
-    }
-    else {
+    } else {
       // Página 1 siempre visible.
       $page_items[] = [
         'number' => 1,
@@ -430,7 +438,8 @@ class EquidadReportesController extends ControllerBase {
   /**
    * Vista completa del detalle de una sumisión.
    */
-  public function verDetalleSubmission($sid) {
+  public function verDetalleSubmission($sid)
+  {
     $submission = WebformSubmission::load($sid);
     if (!$submission || !in_array($submission->getWebform()->id(), ['formulario_equidad_seguros', 'formulario_equidad_seguros_prode'], TRUE)) {
       return [
@@ -446,8 +455,7 @@ class EquidadReportesController extends ControllerBase {
     // Determinar URL de retorno según el tomador / webform.
     if ($submission->getWebform()->id() === 'formulario_equidad_seguros_prode') {
       $back_route = 'prodepem_solicitudes_rtm.reporte_prodepem';
-    }
-    else {
+    } else {
       $selector = (string) ($raw['selector_tomador'] ?? '2');
       $tomador_text = mb_strtolower((string) ($raw['tomador'] ?? ''));
       $is_foneducor = ($selector === '1' || strpos($tomador_text, 'fondo') !== FALSE || strpos($tomador_text, 'cordoba') !== FALSE || strpos($tomador_text, 'foneducor') !== FALSE);
@@ -483,7 +491,8 @@ class EquidadReportesController extends ControllerBase {
   /**
    * Exporta a PDF el conteo de registros por cada condición y consolidado por tarifa.
    */
-  public function exportarPdfCondicionesSalud(Request $request) {
+  public function exportarPdfCondicionesSalud(Request $request)
+  {
     try {
       $search = trim((string) $request->query->get('search', ''));
       $fecha_desde = trim((string) $request->query->get('fecha_desde', ''));
@@ -499,8 +508,7 @@ class EquidadReportesController extends ControllerBase {
       $equidad_logo_png = \Drupal::root() . '/' . $module_path . '/images/la_equidad_logo.png';
       if (file_exists($equidad_logo_jpg)) {
         $logo_uri = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($equidad_logo_jpg));
-      }
-      elseif (file_exists($equidad_logo_png)) {
+      } elseif (file_exists($equidad_logo_png)) {
         $logo_uri = 'data:image/png;base64,' . base64_encode(file_get_contents($equidad_logo_png));
       }
 
@@ -509,8 +517,7 @@ class EquidadReportesController extends ControllerBase {
       $vigilado_png = \Drupal::root() . '/' . $module_path . '/images/vigilado_superfinanciera.png';
       if (file_exists($vigilado_jpg)) {
         $vigilado_uri = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($vigilado_jpg));
-      }
-      elseif (file_exists($vigilado_png)) {
+      } elseif (file_exists($vigilado_png)) {
         $vigilado_uri = 'data:image/png;base64,' . base64_encode(file_get_contents($vigilado_png));
       }
 
@@ -552,8 +559,7 @@ class EquidadReportesController extends ControllerBase {
       $response->headers->set('Expires', '0');
 
       return $response;
-    }
-    catch (\Exception $e) {
+    } catch (\Exception $e) {
       \Drupal::logger('prodepem_solicitudes_rtm')->error('Error exportando PDF de condiciones de salud: @msg', ['@msg' => $e->getMessage()]);
       return [
         '#markup' => $this->t('Error al generar el PDF: @message', ['@message' => $e->getMessage()]),
@@ -564,7 +570,8 @@ class EquidadReportesController extends ControllerBase {
   /**
    * Exportación de registros en formato XLS (Excel XML Spreadsheet).
    */
-  public function exportarXls($reporte, Request $request) {
+  public function exportarXls($reporte, Request $request)
+  {
     if ($reporte === 'aspu-condiciones-salud' || $reporte === 'condiciones-salud') {
       $search = trim((string) $request->query->get('search', ''));
       $fecha_desde = trim((string) $request->query->get('fecha_desde', ''));
@@ -592,20 +599,16 @@ class EquidadReportesController extends ControllerBase {
     if ($reporte === 'rifas' || $reporte === 'aspu-rifas') {
       $tomador = 'aspu';
       $tipo = 'rifas';
-    }
-    elseif ($reporte === 'prodepem-rifas') {
+    } elseif ($reporte === 'prodepem-rifas') {
       $tomador = 'prodepem';
       $tipo = 'rifas';
-    }
-    elseif (strpos($reporte, 'prodepem') !== FALSE) {
+    } elseif (strpos($reporte, 'prodepem') !== FALSE) {
       $tomador = 'prodepem';
       $tipo = (strpos($reporte, 'adicionales') !== FALSE) ? 'adicionales' : 'vida';
-    }
-    elseif (strpos($reporte, 'aspu') !== FALSE) {
+    } elseif (strpos($reporte, 'aspu') !== FALSE) {
       $tomador = 'aspu';
       $tipo = (strpos($reporte, 'adicionales') !== FALSE) ? 'adicionales' : 'vida';
-    }
-    else {
+    } else {
       $tomador = 'foneducor';
       $tipo = (strpos($reporte, 'adicionales') !== FALSE) ? 'adicionales' : 'vida';
     }
@@ -627,19 +630,16 @@ class EquidadReportesController extends ControllerBase {
 
     if ($tipo === 'rifas') {
       $filename = 'reporte_' . $tomador . '_boletas_rifa_' . date('Ymd_His') . '.xls';
-    }
-    else {
+    } else {
       $nombre_tomador = ($tomador === 'prodepem') ? 'PRODEPEM' : (($tomador === 'aspu') ? 'ASPU' : 'FONEDUCOR');
       $tipo_nombre = ($tipo === 'adicionales') ? 'Datos_Complementarios' : 'Seguro_Vida';
 
       $sufijo_filtro = '';
       if (!empty($tarifa)) {
         $sufijo_filtro = '_tarifa_' . $tarifa;
-      }
-      elseif (!empty($filtro_salud)) {
+      } elseif (!empty($filtro_salud)) {
         $sufijo_filtro = '_' . $filtro_salud;
-      }
-      elseif (!empty($condicion)) {
+      } elseif (!empty($condicion)) {
         $sufijo_filtro = '_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $condicion);
       }
 
@@ -664,7 +664,8 @@ class EquidadReportesController extends ControllerBase {
   /**
    * Obtiene y normaliza los registros aplicando filtros.
    */
-  protected function obtenerRegistrosFiltrados($tomador, $tipo, $search = '', $fecha_desde = '', $fecha_hasta = '', array $filtros_extra = []) {
+  protected function obtenerRegistrosFiltrados($tomador, $tipo, $search = '', $fecha_desde = '', $fecha_hasta = '', array $filtros_extra = [])
+  {
     $webform_id = ($tomador === 'prodepem') ? 'formulario_equidad_seguros_prode' : 'formulario_equidad_seguros';
     $storage = \Drupal::entityTypeManager()->getStorage('webform_submission');
     $query = $storage->getQuery()
@@ -698,8 +699,7 @@ class EquidadReportesController extends ControllerBase {
 
       if ($tomador === 'prodepem') {
         // En formulario_equidad_seguros_prode todas las sumisiones corresponden a PRODEPEM.
-      }
-      else {
+      } else {
         // Validación del tomador para formulario_equidad_seguros (ASPU o FONEDUCOR):
         $selector = (string) ($raw['selector_tomador'] ?? '');
         $tomador_text = mb_strtolower((string) ($raw['tomador'] ?? ''));
@@ -768,8 +768,7 @@ class EquidadReportesController extends ControllerBase {
           if (empty($item['es_mayor_71'])) {
             continue;
           }
-        }
-        else {
+        } else {
           // Si el filtro es de tarifa regular (12000, 10000 u 8000), se excluyen personas con más de 71 años:
           if (!empty($item['es_mayor_71'])) {
             continue;
@@ -801,13 +800,11 @@ class EquidadReportesController extends ControllerBase {
           if (empty($item['es_mayor_71'])) {
             continue;
           }
-        }
-        elseif ($cond_req === 'sobrepeso') {
+        } elseif ($cond_req === 'sobrepeso') {
           if (!empty($item['es_mayor_71']) || strpos($texto_norm, 'sobrepeso') === FALSE) {
             continue;
           }
-        }
-        elseif ($cond_req === 'obesidad_imc30') {
+        } elseif ($cond_req === 'obesidad_imc30') {
           if (!empty($item['es_mayor_71'])) {
             continue;
           }
@@ -821,8 +818,7 @@ class EquidadReportesController extends ControllerBase {
           if (strpos($texto_norm, 'obesidad') === FALSE || $imc_num <= 30.0) {
             continue;
           }
-        }
-        elseif ($cond_req === 'hipertension_arterial') {
+        } elseif ($cond_req === 'hipertension_arterial') {
           if (
             strpos($texto_norm, 'hipertension') === FALSE &&
             strpos($texto_norm, 'presion arterial') === FALSE &&
@@ -830,8 +826,7 @@ class EquidadReportesController extends ControllerBase {
           ) {
             continue;
           }
-        }
-        else {
+        } else {
           $def_salud = self::getDefinicionCamposSalud();
           $titulo_def = $def_salud[$cond_req]['titulo'] ?? '';
           $titulos_marcados = $item['condiciones_marcadas'] ?? [];
@@ -851,7 +846,8 @@ class EquidadReportesController extends ControllerBase {
   /**
    * Extrae y normaliza los datos de un registro de sumisión.
    */
-  protected function extraerDatosRegistro(WebformSubmission $sub, array $raw) {
+  protected function extraerDatosRegistro(WebformSubmission $sub, array $raw)
+  {
     $sid = $sub->id();
     $serial = $sub->serial->value ?? $sid;
     $fecha = date('d/m/Y H:i', $sub->getCreatedTime());
@@ -872,8 +868,7 @@ class EquidadReportesController extends ControllerBase {
       if (!empty($apellido)) {
         $nombre = trim($nombre . ' ' . $apellido);
       }
-    }
-    else {
+    } else {
       $nombres = $raw['nombres'] ?? $raw['nombre'] ?? trim(($raw['primer_nombre'] ?? '') . ' ' . ($raw['segundo_nombre'] ?? ''));
       $apellidos = !empty($apellido) ? $apellido : ($raw['apellidos'] ?? $raw['primer_apellido'] ?? trim(($raw['primer_apellido'] ?? '') . ' ' . ($raw['segundo_apellido'] ?? '')));
       $nombre = trim($nombres . ' ' . $apellidos);
@@ -988,11 +983,9 @@ class EquidadReportesController extends ControllerBase {
       $is_true = FALSE;
       if (is_bool($val)) {
         $is_true = $val === TRUE;
-      }
-      elseif (is_numeric($val)) {
+      } elseif (is_numeric($val)) {
         $is_true = (int) $val === 1;
-      }
-      elseif (is_string($val)) {
+      } elseif (is_string($val)) {
         $v = mb_strtolower(trim($val));
         $is_true = in_array($v, ['1', 'true', 'si', 'sí', 'yes', 'on', 'checked'], TRUE);
       }
@@ -1085,8 +1078,7 @@ class EquidadReportesController extends ControllerBase {
         foreach ($val as $sub_k => $sub_v) {
           if ($sub_v && $sub_v !== '0') {
             $has_yes = TRUE;
-          }
-          elseif ($sub_v === '0' || $sub_v === FALSE) {
+          } elseif ($sub_v === '0' || $sub_v === FALSE) {
             $has_no = TRUE;
           }
         }
@@ -1211,14 +1203,12 @@ class EquidadReportesController extends ControllerBase {
               if ($sub_v && $sub_v !== '0') {
                 $interesado_soat_val = 'SÍ';
                 break 2;
-              }
-              elseif ($sub_v === '0' || $sub_v === FALSE) {
+              } elseif ($sub_v === '0' || $sub_v === FALSE) {
                 $interesado_soat_val = 'NO';
               }
             }
           }
-        }
-        elseif (is_string($v) && stripos($v, 'soat') !== FALSE) {
+        } elseif (is_string($v) && stripos($v, 'soat') !== FALSE) {
           $interesado_soat_val = 'SÍ';
           break;
         }
@@ -1454,10 +1444,12 @@ class EquidadReportesController extends ControllerBase {
             strpos($k_low, 'explicacion') !== FALSE ||
             strpos($k_low, 'valor') !== FALSE
           );
-          if (!$es_pregunta_cuestionario && (
-            (strpos($k_low, 'salud') !== FALSE && (strpos($k_low, 'interes') !== FALSE || strpos($k_low, 'seguro') !== FALSE || strpos($k_low, 'poliza') !== FALSE)) ||
-            (strpos($titulo_low, 'salud') !== FALSE && (strpos($titulo_low, 'interes') !== FALSE || strpos($titulo_low, 'seguro') !== FALSE))
-          )) {
+          if (
+            !$es_pregunta_cuestionario && (
+              (strpos($k_low, 'salud') !== FALSE && (strpos($k_low, 'interes') !== FALSE || strpos($k_low, 'seguro') !== FALSE || strpos($k_low, 'poliza') !== FALSE)) ||
+              (strpos($titulo_low, 'salud') !== FALSE && (strpos($titulo_low, 'interes') !== FALSE || strpos($titulo_low, 'seguro') !== FALSE))
+            )
+          ) {
             if (isset($raw[$elem_k]) && $raw[$elem_k] !== '' && $raw[$elem_k] !== NULL) {
               $interesado_salud_val = $raw[$elem_k];
               break;
@@ -1505,8 +1497,7 @@ class EquidadReportesController extends ControllerBase {
         }
       }
       $seguros_adicionales = implode(', ', array_unique($seg_list));
-    }
-    elseif (is_string($raw_seg_adic)) {
+    } elseif (is_string($raw_seg_adic)) {
       $s_trim = trim($raw_seg_adic);
       if (!in_array(mb_strtolower($s_trim), ['no', '0', 'ninguno', 'ninguna', 'ningun', 'n/a', 'none', 'false', 'off'])) {
         $seguros_adicionales = $s_trim;
@@ -1519,15 +1510,58 @@ class EquidadReportesController extends ControllerBase {
         $k_lower = mb_strtolower($k);
         if (
           in_array($k_lower, [
-            'esta_interesado_en_ampliar_el_amparo_de_vida', 'por_que', 'porque',
-            'interesado_prodepem_soat', 'interesado_soat', 'esta_interesado_en_soat', 'esta_interesado_en_el_soat', 'esta_interesado_soat', 'interesado_en_soat', 'interesado_en_el_soat', 'interes_soat', 'desea_soat', 'seguro_soat', 'soat',
-            'interesado_todo_riesgo', 'interesado_prodepem_todo_riesgo', 'esta_interesado_en_todo_riesgo', 'interesado_en_todo_riesgo', 'interes_todo_riesgo', 'seguro_todo_riesgo', 'todo_riesgo',
-            'interesado_prodepem_hogar', 'interesado_hogar', 'esta_interesado_en_hogar', 'interesado_en_hogar', 'interes_hogar', 'seguro_hogar', 'hogar',
-            'interesado_prodepem_tecnicomecanica', 'interesado_tecnicomecanica', 'esta_interesado_en_tecnicomecanica', 'tecnicomecanica', 'tecnomecanica',
-            'interesado_salud', 'interesado_prodepem_salud', 'esta_interesado_en_salud', 'interesado_en_salud', 'interes_salud', 'seguro_salud',
-            'le_interesaria_recibir_mensaje_de_vencimiento_de_soat_y_tecnome', 'recibir_mensaje_de_vencimiento_de_soat_y_tecnome', 'recibir_mensajes_vencimiento',
-            'placa', 'placas', 'numero_placa', 'placa_vehiculo',
-            'numero_de_rifa_1', 'numero_de_rifa_2', 'numero_de_rifa', 'numero_rifa', 'rifa', 'boleta'
+            'esta_interesado_en_ampliar_el_amparo_de_vida',
+            'por_que',
+            'porque',
+            'interesado_prodepem_soat',
+            'interesado_soat',
+            'esta_interesado_en_soat',
+            'esta_interesado_en_el_soat',
+            'esta_interesado_soat',
+            'interesado_en_soat',
+            'interesado_en_el_soat',
+            'interes_soat',
+            'desea_soat',
+            'seguro_soat',
+            'soat',
+            'interesado_todo_riesgo',
+            'interesado_prodepem_todo_riesgo',
+            'esta_interesado_en_todo_riesgo',
+            'interesado_en_todo_riesgo',
+            'interes_todo_riesgo',
+            'seguro_todo_riesgo',
+            'todo_riesgo',
+            'interesado_prodepem_hogar',
+            'interesado_hogar',
+            'esta_interesado_en_hogar',
+            'interesado_en_hogar',
+            'interes_hogar',
+            'seguro_hogar',
+            'hogar',
+            'interesado_prodepem_tecnicomecanica',
+            'interesado_tecnicomecanica',
+            'esta_interesado_en_tecnicomecanica',
+            'tecnicomecanica',
+            'tecnomecanica',
+            'interesado_salud',
+            'interesado_prodepem_salud',
+            'esta_interesado_en_salud',
+            'interesado_en_salud',
+            'interes_salud',
+            'seguro_salud',
+            'le_interesaria_recibir_mensaje_de_vencimiento_de_soat_y_tecnome',
+            'recibir_mensaje_de_vencimiento_de_soat_y_tecnome',
+            'recibir_mensajes_vencimiento',
+            'placa',
+            'placas',
+            'numero_placa',
+            'placa_vehiculo',
+            'numero_de_rifa_1',
+            'numero_de_rifa_2',
+            'numero_de_rifa',
+            'numero_rifa',
+            'rifa',
+            'boleta'
           ], TRUE) ||
           strpos($k_lower, 'soat') !== FALSE ||
           strpos($k_lower, 'tecnicomecanica') !== FALSE ||
@@ -1543,8 +1577,7 @@ class EquidadReportesController extends ControllerBase {
                 $seg_list[] = is_string($sub_k) && !is_numeric($sub_k) ? $sub_k : $sub_v;
               }
             }
-          }
-          elseif (is_string($v) && !empty($v) && !in_array(mb_strtolower(trim($v)), ['si', '1', 'no', '0', 'sí', 'ninguno', 'ninguna'])) {
+          } elseif (is_string($v) && !empty($v) && !in_array(mb_strtolower(trim($v)), ['si', '1', 'no', '0', 'sí', 'ninguno', 'ninguna'])) {
             $seg_list[] = $v;
           }
         }
@@ -1565,24 +1598,142 @@ class EquidadReportesController extends ControllerBase {
     // Otros campos fuera del formulario original:
     $otros_adicionales = [];
     $keys_originales = [
-      'tomador', 'nit_tomador', 'c_c_nit', 'direccion_tomador', 'direccion', 'ciudad_tomador', 'ciudad', 'telefono_tomador', 'telefono',
-      'selector_tomador', 'nombre_completo', 'nombre', 'nombres', 'apellidos', 'primer_apellido', 'segundo_apellido', 'primer_nombre', 'segundo_nombre',
-      'asegurado_principal', 'apellido_asegurado_principal', 'nombre_del_asegurado', 'nombre_asegurado', 'asegurado', 'nombres_y_apellidos', 'nombre_y_apellidos',
-      'tipo_de_documento', 'tipo_documento', 'numero_de_documento', 'numero_documento', 'documento', 'c_c', 'cedula', 'identificacion', 'numero_de_identificacion', 'numero_identificacion',
-      'email', 'correo_electronico', 'correo', 'telefono_asegurado', 'celular', 'numero_contacto',
-      'direccion_residencia', 'lugar_residencia', 'trabaja_actualmente', 'trabaja_usted_actualmente',
-      'ocupacion', 'cargo', 'fecha_de_nacimiento', 'fecha_nacimiento', 'f_nacimiento', 'nacimiento', 'estado_civil',
-      'valor_asegurado_solicitado', 'total_valor_asegurado', 'valor_asegurado', 'plan',
-      'beneficiarios', 'tabla_beneficiarios', 'tabla_de_beneficiarios', 'tabla_de_beneficiarios_2', 'beneficiario', 'beneficiarios_tabla', 'datos_beneficiarios', 'designacion_beneficiarios', 'designacion_de_beneficiarios', 'beneficiarios_del_seguro', 'datos_de_los_beneficiarios', 'escriba_el_nombre_de_los_beneficiarios_de_este_seguro_y_su_respectivo_porcentaje', 'escriba_el_nombre_de_los_beneficiarios',
-      'peso', 'peso_kg', 'estatura', 'estatura_cm', 'altura', 'edad', 'imc', 'valor_condicion_salud', 'explicacion_salud', 'explicacion_condiciones_salud', 'en_caso_de_haber_marcado_alguna_de_las_condiciones_anteriores_o', 'favor_explicar_detalladamente',
-      'esta_interesado_en_ampliar_el_amparo_de_vida', 'por_que', 'porque',
-      'interesado_prodepem_soat', 'interesado_soat', 'esta_interesado_en_soat', 'esta_interesado_en_el_soat', 'esta_interesado_soat', 'interesado_en_soat', 'interesado_en_el_soat', 'interes_soat', 'interes_en_soat', 'desea_soat', 'seguro_soat', 'soat', 'SOAT',
-      'interesado_todo_riesgo', 'interesado_prodepem_todo_riesgo', 'esta_interesado_en_todo_riesgo', 'interesado_en_todo_riesgo', 'interes_todo_riesgo', 'seguro_todo_riesgo', 'todo_riesgo',
-      'interesado_prodepem_hogar', 'interesado_hogar', 'esta_interesado_en_hogar', 'interesado_en_hogar', 'interes_hogar', 'seguro_hogar', 'hogar',
-      'interesado_prodepem_tecnicomecanica', 'interesado_tecnicomecanica', 'esta_interesado_en_tecnicomecanica', 'tecnicomecanica', 'tecnomecanica',
-      'interesado_salud', 'interesado_prodepem_salud', 'esta_interesado_en_salud', 'interesado_en_salud', 'interes_salud', 'seguro_salud',
-      'le_interesaria_recibir_mensaje_de_vencimiento_de_soat_y_tecnome', 'recibir_mensaje_de_vencimiento_de_soat_y_tecnome', 'recibir_mensajes_vencimiento',
-      'seguros_adicionales', 'placa', 'placas', 'numero_placa', 'placa_vehiculo', 'numero_de_rifa_1', 'numero_de_rifa_2', 'numero_de_rifa', 'numero_rifa', 'rifa', 'boleta',
+      'tomador',
+      'nit_tomador',
+      'c_c_nit',
+      'direccion_tomador',
+      'direccion',
+      'ciudad_tomador',
+      'ciudad',
+      'telefono_tomador',
+      'telefono',
+      'selector_tomador',
+      'nombre_completo',
+      'nombre',
+      'nombres',
+      'apellidos',
+      'primer_apellido',
+      'segundo_apellido',
+      'primer_nombre',
+      'segundo_nombre',
+      'asegurado_principal',
+      'apellido_asegurado_principal',
+      'nombre_del_asegurado',
+      'nombre_asegurado',
+      'asegurado',
+      'nombres_y_apellidos',
+      'nombre_y_apellidos',
+      'tipo_de_documento',
+      'tipo_documento',
+      'numero_de_documento',
+      'numero_documento',
+      'documento',
+      'c_c',
+      'cedula',
+      'identificacion',
+      'numero_de_identificacion',
+      'numero_identificacion',
+      'email',
+      'correo_electronico',
+      'correo',
+      'telefono_asegurado',
+      'celular',
+      'numero_contacto',
+      'direccion_residencia',
+      'lugar_residencia',
+      'trabaja_actualmente',
+      'trabaja_usted_actualmente',
+      'ocupacion',
+      'cargo',
+      'fecha_de_nacimiento',
+      'fecha_nacimiento',
+      'f_nacimiento',
+      'nacimiento',
+      'estado_civil',
+      'valor_asegurado_solicitado',
+      'total_valor_asegurado',
+      'valor_asegurado',
+      'plan',
+      'beneficiarios',
+      'tabla_beneficiarios',
+      'tabla_de_beneficiarios',
+      'tabla_de_beneficiarios_2',
+      'beneficiario',
+      'beneficiarios_tabla',
+      'datos_beneficiarios',
+      'designacion_beneficiarios',
+      'designacion_de_beneficiarios',
+      'beneficiarios_del_seguro',
+      'datos_de_los_beneficiarios',
+      'escriba_el_nombre_de_los_beneficiarios_de_este_seguro_y_su_respectivo_porcentaje',
+      'escriba_el_nombre_de_los_beneficiarios',
+      'peso',
+      'peso_kg',
+      'estatura',
+      'estatura_cm',
+      'altura',
+      'edad',
+      'imc',
+      'valor_condicion_salud',
+      'explicacion_salud',
+      'explicacion_condiciones_salud',
+      'en_caso_de_haber_marcado_alguna_de_las_condiciones_anteriores_o',
+      'favor_explicar_detalladamente',
+      'esta_interesado_en_ampliar_el_amparo_de_vida',
+      'por_que',
+      'porque',
+      'interesado_prodepem_soat',
+      'interesado_soat',
+      'esta_interesado_en_soat',
+      'esta_interesado_en_el_soat',
+      'esta_interesado_soat',
+      'interesado_en_soat',
+      'interesado_en_el_soat',
+      'interes_soat',
+      'interes_en_soat',
+      'desea_soat',
+      'seguro_soat',
+      'soat',
+      'SOAT',
+      'interesado_todo_riesgo',
+      'interesado_prodepem_todo_riesgo',
+      'esta_interesado_en_todo_riesgo',
+      'interesado_en_todo_riesgo',
+      'interes_todo_riesgo',
+      'seguro_todo_riesgo',
+      'todo_riesgo',
+      'interesado_prodepem_hogar',
+      'interesado_hogar',
+      'esta_interesado_en_hogar',
+      'interesado_en_hogar',
+      'interes_hogar',
+      'seguro_hogar',
+      'hogar',
+      'interesado_prodepem_tecnicomecanica',
+      'interesado_tecnicomecanica',
+      'esta_interesado_en_tecnicomecanica',
+      'tecnicomecanica',
+      'tecnomecanica',
+      'interesado_salud',
+      'interesado_prodepem_salud',
+      'esta_interesado_en_salud',
+      'interesado_en_salud',
+      'interes_salud',
+      'seguro_salud',
+      'le_interesaria_recibir_mensaje_de_vencimiento_de_soat_y_tecnome',
+      'recibir_mensaje_de_vencimiento_de_soat_y_tecnome',
+      'recibir_mensajes_vencimiento',
+      'seguros_adicionales',
+      'placa',
+      'placas',
+      'numero_placa',
+      'placa_vehiculo',
+      'numero_de_rifa_1',
+      'numero_de_rifa_2',
+      'numero_de_rifa',
+      'numero_rifa',
+      'rifa',
+      'boleta',
     ];
     for ($i = 1; $i <= 14; $i++) {
       $keys_originales[] = 'salud_' . $i;
@@ -1612,8 +1763,8 @@ class EquidadReportesController extends ControllerBase {
 
     $otros_adicionales_texto = !empty($otros_adicionales)
       ? implode(', ', array_map(function ($k, $v) {
-          return ucwords(str_replace('_', ' ', $k)) . ': ' . $v;
-        }, array_keys($otros_adicionales), $otros_adicionales))
+        return ucwords(str_replace('_', ' ', $k)) . ': ' . $v;
+      }, array_keys($otros_adicionales), $otros_adicionales))
       : '';
 
     $url_detalle = Url::fromRoute('prodepem_solicitudes_rtm.reportes_equidad_detalle', ['sid' => $sid])->toString();
@@ -1681,7 +1832,8 @@ class EquidadReportesController extends ControllerBase {
   /**
    * Estructura completa de la sumisión para la vista detallada.
    */
-  protected function estructurarDetalleCompleto(WebformSubmission $sub, array $raw) {
+  protected function estructurarDetalleCompleto(WebformSubmission $sub, array $raw)
+  {
     $item = $this->extraerDatosRegistro($sub, $raw);
 
     // Tomador
@@ -1690,13 +1842,12 @@ class EquidadReportesController extends ControllerBase {
     $tomador_text = mb_strtolower((string) ($raw['tomador'] ?? ''));
 
     if ($webform_id === 'formulario_equidad_seguros_prode' || strpos($tomador_text, 'prodepem') !== FALSE) {
-      $tomador_nombre = 'PRODEPEM S.A.S';
-      $tomador_nit = '900.582.164-1';
-      $tomador_dir = 'Cra 6 # 77-305';
+      $tomador_nombre = 'PROTECCIÓN PARA EL DESARROLLO ESTUDIANTIL, PERSONAL Y EMPRESARIAL LTDA.';
+      $tomador_nit = '900889074-5';
+      $tomador_dir = 'Calle 24 # 6-59';
       $tomador_ciudad = 'Montería';
-      $tomador_tel = '3242560489';
-    }
-    else {
+      $tomador_tel = '3148032274';
+    } else {
       $is_foneducor = ($selector === '1' || strpos($tomador_text, 'fondo') !== FALSE || strpos($tomador_text, 'cordoba') !== FALSE || strpos($tomador_text, 'foneducor') !== FALSE);
       $is_aspu = ($selector === '2' || strpos($tomador_text, 'aspu') !== FALSE || strpos($tomador_text, 'sindical') !== FALSE || !$is_foneducor);
 
@@ -1733,11 +1884,9 @@ class EquidadReportesController extends ControllerBase {
       $is_true = FALSE;
       if (is_bool($val)) {
         $is_true = $val === TRUE;
-      }
-      elseif (is_numeric($val)) {
+      } elseif (is_numeric($val)) {
         $is_true = (int) $val === 1;
-      }
-      elseif (is_string($val)) {
+      } elseif (is_string($val)) {
         $v = mb_strtolower(trim($val));
         $is_true = in_array($v, ['1', 'true', 'si', 'sí', 'yes', 'on', 'checked'], TRUE);
       }
@@ -1808,15 +1957,14 @@ class EquidadReportesController extends ControllerBase {
   /**
    * Construye el documento Excel XML Spreadsheet para descarga.
    */
-  protected function construirXmlExcel(array $items, $tomador, $tipo, array $filtros_extra = []) {
+  protected function construirXmlExcel(array $items, $tomador, $tipo, array $filtros_extra = [])
+  {
     $nombre_tomador = ($tomador === 'prodepem') ? 'PRODEPEM' : (($tomador === 'aspu') ? 'ASPU' : 'FONEDUCOR');
     if ($tipo === 'rifas') {
       $titulo_hoja = 'Boletas Rifa ' . $nombre_tomador;
-    }
-    elseif ($tipo === 'adicionales') {
+    } elseif ($tipo === 'adicionales') {
       $titulo_hoja = 'Datos Complementarios ' . $nombre_tomador;
-    }
-    else {
+    } else {
       $titulo_hoja = 'Seguro Vida ' . $nombre_tomador;
     }
 
@@ -1842,15 +1990,12 @@ class EquidadReportesController extends ControllerBase {
     if (!empty($filtros_extra['tarifa'])) {
       if ($filtros_extra['tarifa'] === 'mayor_71') {
         $meta_filtro = ' | Filtro: Personas con más de 71 años';
-      }
-      else {
+      } else {
         $meta_filtro = ' | Filtro Tarifa: $' . number_format((int) $filtros_extra['tarifa'], 0, ',', '.');
       }
-    }
-    elseif (!empty($filtros_extra['filtro_salud'])) {
+    } elseif (!empty($filtros_extra['filtro_salud'])) {
       $meta_filtro = ' | Filtro Salud: ' . ($filtros_extra['filtro_salud'] === 'con_condiciones' ? 'Con Condiciones Médicas' : 'Sin Condiciones (Sanos)');
-    }
-    elseif (!empty($filtros_extra['condicion'])) {
+    } elseif (!empty($filtros_extra['condicion'])) {
       $def_salud = self::getDefinicionCamposSalud();
       $nom_cond = $def_salud[$filtros_extra['condicion']]['titulo'] ?? $filtros_extra['condicion'];
       $meta_filtro = ' | Filtro Condición: ' . $nom_cond;
@@ -1882,8 +2027,7 @@ class EquidadReportesController extends ControllerBase {
       }
       echo '</table></body></html>' . "\n";
       return ob_get_clean();
-    }
-    elseif ($tipo === 'vida') {
+    } elseif ($tipo === 'vida') {
       echo '<tr>' . "\n";
       echo '  <th>SID</th>' . "\n";
       echo '  <th>FECHA</th>' . "\n";
@@ -1927,8 +2071,7 @@ class EquidadReportesController extends ControllerBase {
         echo '  <td>' . htmlspecialchars((string) ($it['explicacion_condiciones'] ?: '-')) . '</td>' . "\n";
         echo '</tr>' . "\n";
       }
-    }
-    else {
+    } else {
       // Tipo adicionales (datos complementarios)
       echo '<tr>' . "\n";
       echo '  <th>SID</th>' . "\n";
@@ -1993,7 +2136,8 @@ class EquidadReportesController extends ControllerBase {
    * @return \DateTime|null
    *   Objeto DateTime o NULL si la fecha no es válida.
    */
-  public static function parsearFecha($fecha_str): ?\DateTime {
+  public static function parsearFecha($fecha_str): ?\DateTime
+  {
     if (empty($fecha_str)) {
       return NULL;
     }
@@ -2025,7 +2169,8 @@ class EquidadReportesController extends ControllerBase {
    * @return string
    *   Fecha en formato d/m/Y o la cadena original si no se pudo parsear.
    */
-  public static function formatearFecha($fecha_str): string {
+  public static function formatearFecha($fecha_str): string
+  {
     $d = self::parsearFecha($fecha_str);
     return $d ? $d->format('d/m/Y') : trim((string) $fecha_str);
   }
@@ -2039,7 +2184,8 @@ class EquidadReportesController extends ControllerBase {
    * @return string
    *   Edad en años (entero como string) o cadena vacía si no se puede calcular.
    */
-  public static function calcularEdad($fecha_str): string {
+  public static function calcularEdad($fecha_str): string
+  {
     $d = self::parsearFecha($fecha_str);
     if (!$d) {
       return '';
@@ -2066,7 +2212,8 @@ class EquidadReportesController extends ControllerBase {
    * @return string
    *   IMC formateado a 2 decimales (ej: '24.22') o cadena vacía si no es calculable.
    */
-  public static function calcularImc($peso_raw, $estatura_raw): string {
+  public static function calcularImc($peso_raw, $estatura_raw): string
+  {
     if (empty($peso_raw) || empty($estatura_raw)) {
       return '';
     }
@@ -2110,16 +2257,30 @@ class EquidadReportesController extends ControllerBase {
    * @return string
    *   Cadena normalizada.
    */
-  public static function normalizarTextoParaBusqueda($texto): string {
+  public static function normalizarTextoParaBusqueda($texto): string
+  {
     if (empty($texto)) {
       return '';
     }
     $texto = function_exists('mb_strtolower') ? mb_strtolower(trim((string) $texto), 'UTF-8') : strtolower(trim((string) $texto));
     $tildes = [
-      'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
-      'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u',
-      'ä' => 'a', 'ë' => 'e', 'ï' => 'i', 'ö' => 'o', 'ü' => 'u',
-      'ñ' => 'n', 'Ñ' => 'n',
+      'á' => 'a',
+      'é' => 'e',
+      'í' => 'i',
+      'ó' => 'o',
+      'ú' => 'u',
+      'Á' => 'a',
+      'É' => 'e',
+      'Í' => 'i',
+      'Ó' => 'o',
+      'Ú' => 'u',
+      'ä' => 'a',
+      'ë' => 'e',
+      'ï' => 'i',
+      'ö' => 'o',
+      'ü' => 'u',
+      'ñ' => 'n',
+      'Ñ' => 'n',
     ];
     return strtr($texto, $tildes);
   }
@@ -2142,7 +2303,8 @@ class EquidadReportesController extends ControllerBase {
    * @return int
    *   Valor numérico correspondiente (10000, 12000 u 8000).
    */
-  public static function calcularValorCondicionSalud($condiciones_salud_texto, $explicacion_condiciones, $imc): int {
+  public static function calcularValorCondicionSalud($condiciones_salud_texto, $explicacion_condiciones, $imc): int
+  {
     $texto_completo = self::normalizarTextoParaBusqueda(
       ($condiciones_salud_texto ?? '') . ' ' . ($explicacion_condiciones ?? '')
     );
@@ -2179,7 +2341,8 @@ class EquidadReportesController extends ControllerBase {
    * @return array
    *   Arreglo de campos de salud con títulos por defecto y alias.
    */
-  public static function getDefinicionCamposSalud(): array {
+  public static function getDefinicionCamposSalud(): array
+  {
     return [
       'afecciones_cardiovasculares' => [
         'titulo' => 'Afecciones cardiovasculares',
@@ -2240,7 +2403,8 @@ class EquidadReportesController extends ControllerBase {
     ];
   }
 
-  public static function obtenerBeneficiariosNormalizados(array $raw): array {
+  public static function obtenerBeneficiariosNormalizados(array $raw): array
+  {
     $candidatos = [];
 
     // Prioridad 1: tabla_de_beneficiarios.
@@ -2421,7 +2585,8 @@ class EquidadReportesController extends ControllerBase {
    * @return array
    *   Arreglo estadístico estructurado para la vista y exportación.
    */
-  public function calcularEstadisticasCondicionesSalud(array $items): array {
+  public function calcularEstadisticasCondicionesSalud(array $items): array
+  {
     $total = count($items);
     $def = self::getDefinicionCamposSalud();
 
@@ -2445,7 +2610,7 @@ class EquidadReportesController extends ControllerBase {
     $tarifas = [
       12000 => ['cantidad' => 0, 'porcentaje' => 0.0],
       10000 => ['cantidad' => 0, 'porcentaje' => 0.0],
-      8000  => ['cantidad' => 0, 'porcentaje' => 0.0],
+      8000 => ['cantidad' => 0, 'porcentaje' => 0.0],
     ];
 
     foreach ($items as $item) {
@@ -2466,8 +2631,7 @@ class EquidadReportesController extends ControllerBase {
 
       if (empty($titulos_marcados) || $texto_salud === 'Ninguna') {
         $conteo_sin_condiciones++;
-      }
-      else {
+      } else {
         $conteo_con_condiciones++;
       }
 
@@ -2488,8 +2652,7 @@ class EquidadReportesController extends ControllerBase {
       // de obesidad ($12.000), sobrepeso ($10.000) y base ($8.000):
       if ($es_mayor_71) {
         $conteo_mayores_71++;
-      }
-      else {
+      } else {
         // Sobrepeso (excluye mayores de 71 años).
         if (strpos($texto_busqueda, 'sobrepeso') !== FALSE) {
           $conteo_sobrepeso++;
@@ -2520,7 +2683,7 @@ class EquidadReportesController extends ControllerBase {
       }
     }
 
-    $calc_pct = function($cant) use ($total) {
+    $calc_pct = function ($cant) use ($total) {
       return $total > 0 ? round(($cant / $total) * 100, 1) : 0.0;
     };
 
@@ -2568,7 +2731,8 @@ class EquidadReportesController extends ControllerBase {
   /**
    * Construye el documento Excel XML para el reporte estadístico de condiciones de salud.
    */
-  protected function construirXmlExcelCondicionesSalud(array $stats): string {
+  protected function construirXmlExcelCondicionesSalud(array $stats): string
+  {
     ob_start();
     echo '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' . "\n";
     echo '<head>' . "\n";
@@ -2712,7 +2876,8 @@ class EquidadReportesController extends ControllerBase {
     return ob_get_clean();
   }
 
-  protected function obtenerEstadisticas() {
+  protected function obtenerEstadisticas()
+  {
     $storage = \Drupal::entityTypeManager()->getStorage('webform_submission');
 
     // Estadísticas ASPU (formulario_equidad_seguros)
