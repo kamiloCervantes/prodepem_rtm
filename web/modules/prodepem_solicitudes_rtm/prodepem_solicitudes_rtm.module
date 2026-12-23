@@ -332,15 +332,15 @@ function prodepem_solicitudes_rtm_form_alter(&$form, FormStateInterface $form_st
     // Pre-llenar datos del tomador según corresponda (PRODEPEM o ASPU).
     if ($is_prode_form) {
       $tomador_data = [
-        'tomador' => 'PRODEPEM S.A.S',
-        'c_c_nit' => '900.582.164-1',
-        'nit_tomador' => '900.582.164-1',
-        'direccion' => 'Cra 6 # 77-305',
-        'direccion_tomador' => 'Cra 6 # 77-305',
+        'tomador' => 'PROTECCIÓN PARA EL DESARROLLO ESTUDIANTIL, PERSONAL Y EMPRESARIAL LTDA.',
+        'c_c_nit' => '900889074-5',
+        'nit_tomador' => '900889074-5',
+        'direccion' => 'Calle 24 # 6-59',
+        'direccion_tomador' => 'Calle 24 # 6-59',
         'ciudad' => 'Montería',
         'ciudad_tomador' => 'Montería',
-        'telefono' => '3242560489',
-        'telefono_tomador' => '3242560489',
+        'telefono' => '3148032274',
+        'telefono_tomador' => '3148032274',
       ];
     }
     else {
